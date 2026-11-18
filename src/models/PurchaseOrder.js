@@ -1,0 +1,21 @@
+import mongoose from 'mongoose';
+
+const orderItemSchema = new mongoose.Schema({
+  product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+  name: { type: String, required: true },
+  sku: { type: String, required: true },
+  quantity: { type: Number, required: true, min: 1 },
+  unitCost: { type: Number, required: true, min: 0 }
+}, { _id: false });
+
+const purchaseOrderSchema = new mongoose.Schema({
+  orderNumber: { type: String, required: true, unique: true },
+  supplier: { type: String, required: true, trim: true },
+  status: { type: String, enum: ['draft', 'ordered', 'received', 'cancelled'], default: 'draft' },
+  items: { type: [orderItemSchema], required: true },
+  totalCost: { type: Number, required: true, min: 0 },
+  notes: { type: String, trim: true, default: '' },
+  receivedAt: { type: Date, default: null }
+}, { timestamps: true });
+
+export default mongoose.model('PurchaseOrder', purchaseOrderSchema);

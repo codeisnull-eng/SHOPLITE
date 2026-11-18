@@ -1,0 +1,23 @@
+import mongoose from 'mongoose';
+
+const saleItemSchema = new mongoose.Schema({
+  product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+  name: { type: String, required: true },
+  sku: { type: String, required: true },
+  quantity: { type: Number, required: true, min: 1 },
+  returnedQuantity: { type: Number, default: 0, min: 0 },
+  unitPrice: { type: Number, required: true, min: 0 },
+  lineTotal: { type: Number, required: true, min: 0 }
+}, { _id: false });
+
+const saleSchema = new mongoose.Schema({
+  receiptNumber: { type: String, required: true, unique: true },
+  items: { type: [saleItemSchema], required: true },
+  subtotal: { type: Number, required: true, min: 0 },
+  discount: { type: Number, default: 0, min: 0 },
+  total: { type: Number, required: true, min: 0 },
+  paymentMethod: { type: String, enum: ['cash', 'card', 'other'], default: 'cash' },
+  createdAt: { type: Date, default: Date.now }
+}, { timestamps: true });
+
+export default mongoose.model('Sale', saleSchema);

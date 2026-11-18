@@ -1,0 +1,27 @@
+import cors from 'cors';
+import express from 'express';
+import cashUpRoutes from './routes/cashUpRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import returnRoutes from './routes/returnRoutes.js';
+import saleRoutes from './routes/saleRoutes.js';
+import errorHandler from './middleware/errorHandler.js';
+import notFound from './middleware/notFound.js';
+
+const app = express();
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:3000').split(',').map((origin) => origin.trim());
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/v1/health', (req, res) => res.json({ success: true, message: 'ShopLite API is running.' }));
+app.use('/api/v1/products', productRoutes);
+app.use('/api/v1/sales', saleRoutes);
+app.use('/api/v1/returns', returnRoutes);
+app.use('/api/v1/orders', orderRoutes);
+app.use('/api/v1/cash-ups', cashUpRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
