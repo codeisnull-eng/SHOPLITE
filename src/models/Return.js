@@ -9,6 +9,7 @@ const returnItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const returnSchema = new mongoose.Schema({
+  shop: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true, index: true },
   sale: { type: mongoose.Schema.Types.ObjectId, ref: 'Sale', required: true },
   items: { type: [returnItemSchema], required: true },
   totalRefund: { type: Number, required: true, min: 0 },

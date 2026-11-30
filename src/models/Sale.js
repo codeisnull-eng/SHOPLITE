@@ -11,11 +11,13 @@ const saleItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const saleSchema = new mongoose.Schema({
+  shop: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true, index: true },
   receiptNumber: { type: String, required: true, unique: true },
   items: { type: [saleItemSchema], required: true },
   subtotal: { type: Number, required: true, min: 0 },
   discount: { type: Number, default: 0, min: 0 },
   total: { type: Number, required: true, min: 0 },
+  taxTotal: { type: Number, min: 0, default: 0 },
   paymentMethod: { type: String, enum: ['cash', 'card', 'other'], default: 'cash' },
   createdAt: { type: Date, default: Date.now }
 }, { timestamps: true });

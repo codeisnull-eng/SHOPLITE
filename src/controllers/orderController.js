@@ -1,25 +1,35 @@
 import Product from '../models/Product.js';
 import PurchaseOrder from '../models/PurchaseOrder.js';
 import ApiError from '../utils/ApiError.js';
+import { applyStockMovement, resolveShop, withTransaction } from '../services/stockService.js';
 
 export async function listOrders(req, res) {
-  const filter = req.query.status ? { status: req.query.status } : {};
+  const shop = await resolveShop(req.query.shopId);
+  await PurchaseOrder.updateMany(
+    { shop: shop._id, status: 'draft', expiresAt: { $lte: new Date() } },
+    { $set: { status: 'expired' } }
+  );
+  const filter = req.query.shopId ? { shop: shop._id } : { $or: [{ shop: shop._id }, { shop: { $exists: false } }] };
+  if (req.query.status) filter.status = req.query.status;
   const orders = await PurchaseOrder.find(filter).sort({ createdAt: -1 });
   res.json({ success: true, count: orders.length, data: orders });
 }
 
 export async function createOrder(req, res) {
-  const { supplier, items, notes = '' } = req.body;
+  const { supplier, items, notes = '', shopId } = req.body;
   if (!supplier?.trim() || !Array.isArray(items) || items.length === 0) throw new ApiError(400, 'Supplier and at least one item are required.');
   const normalized = new Map();
   for (const line of items) {
     const quantity = Number(line.quantity);
     const unitCost = Number(line.unitCost);
-    if (!Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(unitCost) || unitCost < 0) {
-      throw new ApiError(400, 'Each order item needs a positive whole quantity and a non-negative unit cost.');
+    if (!line.productId || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(unitCost) || unitCost < 0) {
+      throw new ApiError(400, 'Each order item needs a product, positive whole quantity and non-negative unit cost.');
     }
-    normalized.set(String(line.productId), { quantity, unitCost });
+    const key = String(line.productId);
+    const prior = normalized.get(key);
+    normalized.set(key, { quantity: quantity + (prior?.quantity || 0), unitCost });
   }
+  const shop = await resolveShop(shopId);
   const products = await Product.find({ _id: { $in: [...normalized.keys()] }, isActive: true });
   if (products.length !== normalized.size) throw new ApiError(400, 'One or more products were not found.');
   const orderItems = products.map((product) => ({
@@ -28,7 +38,9 @@ export async function createOrder(req, res) {
   }));
   const totalCost = Number(orderItems.reduce((sum, line) => sum + line.quantity * line.unitCost, 0).toFixed(2));
   const order = await PurchaseOrder.create({
-    orderNumber: `PO-${Date.now()}`, supplier: supplier.trim(), items: orderItems, totalCost, notes
+    shop: shop._id, orderNumber: `PO-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    supplier: supplier.trim(), items: orderItems, totalCost, notes
   });
   res.status(201).json({ success: true, data: order });
 }
@@ -38,26 +50,40 @@ export async function updateOrderStatus(req, res) {
   if (!['ordered', 'cancelled'].includes(status)) throw new ApiError(400, 'Status must be ordered or cancelled.');
   const order = await PurchaseOrder.findById(req.params.id);
   if (!order) throw new ApiError(404, 'Purchase order not found.');
+  if (order.status === 'draft' && order.expiresAt && order.expiresAt <= new Date()) {
+    order.status = 'expired';
+    await order.save();
+    throw new ApiError(409, 'This purchase order expired after three days without supplier confirmation. Create a new order.');
+  }
   if (order.status !== 'draft') throw new ApiError(409, 'Only draft orders can be marked ordered or cancelled.');
   order.status = status;
+  if (status === 'ordered') order.expiresAt = null;
   await order.save();
   res.json({ success: true, data: order });
 }
 
 export async function receiveOrder(req, res) {
-  const order = await PurchaseOrder.findById(req.params.id);
-  if (!order) throw new ApiError(404, 'Purchase order not found.');
-  if (order.status !== 'ordered') throw new ApiError(409, 'Only ordered purchase orders can be received.');
-  for (const line of order.items) {
-    const product = await Product.findById(line.product);
-    if (product) {
-      product.stock += line.quantity;
-      if (line.unitCost > 0) product.cost = line.unitCost;
-      await product.save();
+  const order = await withTransaction(async (session) => {
+    const current = await PurchaseOrder.findById(req.params.id).session(session);
+    if (!current) throw new ApiError(404, 'Purchase order not found.');
+    if (current.status !== 'ordered') throw new ApiError(409, 'Only ordered purchase orders can be received.');
+    const shop = current.shop ? await resolveShop(String(current.shop), session) : await resolveShop(req.body.shopId, session);
+    for (const line of current.items) {
+      const product = await Product.findById(line.product).session(session);
+      if (!product) throw new ApiError(409, `Cannot receive missing product ${line.name}.`);
+      await applyStockMovement({
+        shop, product, type: 'delivery', delta: line.quantity,
+        reason: `Received ${current.orderNumber}`, referenceType: 'purchaseOrder', referenceId: current._id, session
+      });
+      if (line.unitCost > 0) {
+        product.cost = line.unitCost;
+        await product.save({ session });
+      }
     }
-  }
-  order.status = 'received';
-  order.receivedAt = new Date();
-  await order.save();
+    current.status = 'received';
+    current.receivedAt = new Date();
+    await current.save({ session });
+    return current;
+  });
   res.json({ success: true, data: order });
 }

@@ -9,13 +9,17 @@ const orderItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const purchaseOrderSchema = new mongoose.Schema({
+  shop: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true, index: true },
   orderNumber: { type: String, required: true, unique: true },
   supplier: { type: String, required: true, trim: true },
-  status: { type: String, enum: ['draft', 'ordered', 'received', 'cancelled'], default: 'draft' },
+  status: { type: String, enum: ['draft', 'ordered', 'received', 'cancelled', 'expired'], default: 'draft' },
+  expiresAt: { type: Date, default: null, index: true },
   items: { type: [orderItemSchema], required: true },
   totalCost: { type: Number, required: true, min: 0 },
   notes: { type: String, trim: true, default: '' },
   receivedAt: { type: Date, default: null }
 }, { timestamps: true });
+
+purchaseOrderSchema.index({ status: 1, createdAt: 1 });
 
 export default mongoose.model('PurchaseOrder', purchaseOrderSchema);

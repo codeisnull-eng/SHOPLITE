@@ -6,6 +6,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import returnRoutes from './routes/returnRoutes.js';
 import saleRoutes from './routes/saleRoutes.js';
+import stockRoutes from './routes/stockRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
 import notFound from './middleware/notFound.js';
 
@@ -21,6 +22,7 @@ app.use('/api/v1/returns', returnRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/cash-ups', cashUpRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1', stockRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
