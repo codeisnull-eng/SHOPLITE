@@ -29,9 +29,9 @@ The API listens on port `4000` by default. Set `CLIENT_ORIGIN` to the React deve
 
 ## Deploy the API to Render
 
-The root `render.yaml` defines the Node web service, start/build commands, health check, and environment-variable names. In Render, create a new Blueprint from this GitHub repository and provide `MONGODB_URI` and `CLIENT_ORIGIN` in the setup form. The URI must point to the Atlas user with access to the `shoplite` database. Do not put credentials in this file or in GitHub. Render free web services may sleep after inactivity and take time to wake up.
+The root `render.yaml` defines the Node web service, start/build commands, health check, and environment-variable names. In Render, create a new Blueprint from this GitHub repository and provide `MONGODB_URI` in the setup form. The URI must point to the Atlas user with access to the `shoplite` database. Do not put credentials in this file or in GitHub. Render free web services may sleep after inactivity and take time to wake up.
 
-This repository contains the API only; it does not contain the React/HTML frontend, so this service URL will be an API endpoint, not the ShopLite simulation UI. The current API does not yet require user login or roles. Finish and review authentication before using this public API with real or shared data. Atlas network access also needs to be configured for Render before the service can connect.
+The service serves the ShopLite browser interface at `/` and the API under `/api/v1`. The interface covers dashboard, products, point of sale, returns, inventory adjustments, and purchase orders. User login and role permissions are not implemented yet. Finish and review authentication before using this public API with real or shared data. Atlas network access also needs to be configured for Render before the service can connect.
 
 ## API conventions
 
