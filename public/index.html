@@ -60,20 +60,21 @@
         <section class="page" id="page-products">
           <div class="page-head"><div><h1>Products</h1><div class="sub">Manage names, prices, barcodes, and reorder levels.</div></div></div>
           <article class="card stack"><div class="toolbar"><input class="input search" id="product-search" placeholder="Search name, SKU, barcode…"><button class="button secondary" data-refresh>↻ Refresh</button></div>
-            <div><button class="button" id="open-product">＋ Add product</button></div>
+            <div class="product-actions"><button class="button" id="open-product">＋ Add product</button><button class="button secondary" id="demo-products">Add sample products</button></div>
+            <div class="sub">Add a name, price and quantity. Product codes are generated automatically.</div>
             <dialog id="product-dialog" class="product-dialog">
               <form id="product-form" class="stack">
                 <div class="section-title">Add a product<button class="button secondary small" type="button" id="close-product">✕</button></div>
-                <div class="sub">Enter the product details below. The barcode also becomes the SKU.</div>
+                <div class="sub">Enter a name, price and quantity. A product code is generated automatically.</div>
                 <div class="field"><label for="p-name">Product name</label><input class="input" id="p-name" required placeholder="e.g. Milk 1 L"></div>
-                <div class="field"><label for="p-barcode">Barcode</label><input class="input" id="p-barcode" required placeholder="Scan or type barcode"></div>
+
                 <div class="form-row">
                   <div class="field"><label for="p-price">Selling price</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
                   <div class="field"><label for="p-stock">Starting quantity</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
                 </div>
                 <details><summary>More details</summary>
                   <div class="stack" style="margin-top:12px">
-                    <div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Defaults to barcode"></div>
+                    <div class="field"><label for="p-barcode">Barcode (optional)</label><input class="input" id="p-barcode" placeholder="Scan or type barcode"></div><div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Generated automatically"></div>
                     <div class="field"><label for="p-category">Category</label><input class="input" id="p-category" placeholder="General"></div>
                     <div class="field"><label for="p-cost">Cost</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
                   </div>
@@ -126,7 +127,7 @@
         <section class="page" id="page-guide">
           <div class="page-head"><div><h1>Project guide</h1><div class="sub">A walkthrough of the ShopLite store management project.</div></div></div>
           <article class="card stack"><div class="section-title">Demo walkthrough</div>
-            <ol class="guide-list"><li>Select a branch from the top bar.</li><li>Add a product with its barcode, price and starting quantity.</li><li>Open Point of sale, find the product and complete a sale.</li><li>Review the stock movement and record a return if needed.</li><li>Create a purchase order, confirm it and receive the delivery.</li><li>Return to the dashboard to review the branch totals.</li></ol>
+            <ol class="guide-list"><li>Select a branch from the top bar.</li><li>Add a product with its name, price and starting quantity.</li><li>Open Point of sale, find the product and complete a sale.</li><li>Review the stock movement and record a return if needed.</li><li>Create a purchase order, confirm it and receive the delivery.</li><li>Return to the dashboard to review the branch totals.</li></ol>
             <div class="toolbar"><button class="button" data-go="branches">View branches</button><button class="button secondary" data-go="dashboard">Dashboard</button></div>
           </article>
         </section>
@@ -176,9 +177,32 @@
       const error=document.querySelector('#product-error');error.classList.add('hidden');
       const button=e.target.querySelector('[type=submit]');button.disabled=true;
       try{
-        await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode'),barcode:val('#p-barcode'),category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});
+        await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});
         e.target.reset();productDialog.close();toast('Product added');await refresh();
       }catch(err){error.textContent=err.message;error.classList.remove('hidden')}finally{button.disabled=false}
+    });
+    document.querySelector('#demo-products').addEventListener('click',async e=>{
+      const button=e.currentTarget;
+      if(!currentShop)return toast('Choose a branch first.',true);
+      button.disabled=true;
+      const samples=[
+        ['Milk 1 L','DEMO-MILK-1L','Dairy',1.25,30],
+        ['Coffee 250 g','DEMO-COFFEE-250','Pantry',3.50,18],
+        ['Bread loaf','DEMO-BREAD','Bakery',0.75,25],
+        ['Orange juice 1 L','DEMO-JUICE-1L','Drinks',1.80,20],
+        ['Rice 1 kg','DEMO-RICE-1KG','Pantry',2.10,22],
+        ['Apples 1 kg','DEMO-APPLE-1KG','Produce',1.60,16]
+      ];
+      let added=0;
+      try{
+        await loadProducts();
+        for(const [name,sku,category,price,stock] of samples){
+          if(products.some(p=>p.sku===sku))continue;
+          await api('/products',{method:'POST',body:JSON.stringify({name,sku,category,price,stock})});
+          added++;
+        }
+        toast(added ? 'Sample products added' : 'Sample products already exist');
+      }catch(err){toast(err.message,true)}finally{button.disabled=false;await refresh()}
     });
     function filterPosProducts(){
       const q=document.querySelector('#pos-search').value.trim().toLowerCase();

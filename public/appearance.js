@@ -57,7 +57,18 @@
     'Scan barcode or type product name':'امسح الباركود أو اكتب اسم المنتج','e.g. Milk 1 L':'مثال حليب ١ لتر',
     'Defaults to barcode':'يُستخدم الباركود تلقائيًا','General':'عام','Optional':'اختياري',
     'Physical count, damaged stock…':'جرد فعلي، تلف في المخزون…','Select or enter supplier name':'اختر المورد أو اكتب اسمه',
-    'Select shop':'اختر الفرع','Open navigation':'فتح القائمة'
+    'Add sample products':'إضافة منتجات تجريبية',
+    'Add a name, price and quantity. Product codes are generated automatically.':'أدخل الاسم والسعر والكمية، وسيُنشأ رمز المنتج تلقائيًا.',
+    'Enter a name, price and quantity. A product code is generated automatically.':'أدخل الاسم والسعر والكمية، وسيُنشأ رمز المنتج تلقائيًا.',
+    'Barcode (optional)':'الباركود (اختياري)','Generated automatically':'يُنشأ تلقائيًا',
+    'Sample products added':'تمت إضافة المنتجات التجريبية','Sample products already exist':'المنتجات التجريبية موجودة مسبقًا',
+    'Choose a branch first.':'اختر فرعًا أولًا.',
+    'Add a product with its name, price and starting quantity.':'أضف منتجًا باسمه وسعره وكميته الافتتاحية.',
+    'Milk 1 L':'حليب ١ لتر','Coffee 250 g':'قهوة ٢٥٠ غرام','Bread loaf':'رغيف خبز',
+    'Orange juice 1 L':'عصير برتقال ١ لتر','Rice 1 kg':'أرز ١ كغ','Apples 1 kg':'تفاح ١ كغ',
+    'Dairy':'ألبان','Pantry':'مواد غذائية','Bakery':'مخبوزات','Drinks':'مشروبات','Produce':'خضار وفواكه',
+    'Build a basket and complete a checkout.':'أضف الأصناف إلى السلة وأكمل عملية البيع.',
+    'Recent sales':'المبيعات الأخيرة','Select shop':'اختر الفرع','Open navigation':'فتح القائمة'
   };
   const original = new WeakMap();
   const attributes = new WeakMap();
@@ -67,6 +78,9 @@
     const key = value.trim();
     if (language !== 'ar') return value;
     if (ar[key]) return value.replace(key, ar[key]);
+    for (const [name, translated] of Object.entries(ar)) {
+      if (key.startsWith(name + ' · ')) return value.replace(name, translated);
+    }
     if (key.includes(' in stock')) return value.replace(/(\d+) in stock/g, 'متوفر: $1');
     if (/^\d+ left$/.test(key)) return value.replace(key, 'المتبقي: ' + key.split(' ')[0]);
     if (key.startsWith('Sale complete · ')) return value.replace('Sale complete', 'اكتمل البيع');
