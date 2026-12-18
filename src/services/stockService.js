@@ -20,10 +20,16 @@ export async function getDefaultShop(session) {
   let query = Shop.findOne({ isDefault: true, isActive: true });
   if (session) query = query.session(session);
   let shop = await query;
-  if (shop) return shop;
+  if (shop) {
+    if (shop.name === 'Main Shop') {
+      shop.name = 'Branch 1';
+      await shop.save(session ? { session } : undefined);
+    }
+    return shop;
+  }
 
   const code = (process.env.DEFAULT_SHOP_CODE || 'main').trim().toLowerCase();
-  const name = (process.env.DEFAULT_SHOP_NAME || 'Main Shop').trim();
+  const name = (process.env.DEFAULT_SHOP_NAME || 'Branch 1').trim();
   try {
     [shop] = await Shop.create([{ name, code, isDefault: true, isActive: true }], { session });
   } catch (error) {
@@ -34,6 +40,20 @@ export async function getDefaultShop(session) {
     if (!shop) throw error;
   }
   return shop;
+}
+
+export async function ensureInitialBranches() {
+  await getDefaultShop();
+  for (const number of [2, 3]) {
+    const name = `Branch ${number}`;
+    const existing = await Shop.findOne({ name: new RegExp(`^${name}$`, 'i'), isActive: true });
+    if (existing) continue;
+    try {
+      await Shop.updateOne({ code: `branch-${number}` }, { $setOnInsert: { name, isActive: true, isDefault: false } }, { upsert: true });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+    }
+  }
 }
 
 export async function resolveShop(shopId, session) {

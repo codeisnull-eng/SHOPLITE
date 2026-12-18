@@ -4,7 +4,7 @@ import Shop from '../models/Shop.js';
 import StockBalance from '../models/StockBalance.js';
 import StockMovement from '../models/StockMovement.js';
 import ApiError from '../utils/ApiError.js';
-import { adjustStock, getDefaultShop, getStockQuantity, resolveShop, withTransaction } from '../services/stockService.js';
+import { adjustStock, ensureInitialBranches, getDefaultShop, getStockQuantity, resolveShop, withTransaction } from '../services/stockService.js';
 
 export async function listStock(req, res) {
   const shop = await resolveShop(req.query.shopId);
@@ -79,7 +79,7 @@ export async function createShop(req, res) {
 }
 
 export async function listShops(req, res) {
-  await getDefaultShop();
+  await ensureInitialBranches();
   const shops = await Shop.find({ isActive: true }).sort({ isDefault: -1, name: 1 });
   res.json({ success: true, count: shops.length, data: shops });
 }
