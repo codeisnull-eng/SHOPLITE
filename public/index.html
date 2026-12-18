@@ -8,7 +8,8 @@
   <style>
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b25;background:#f4f7f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh}.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.sidebar{background:#10251f;color:#eaf4ef;padding:24px 16px}.brand{font-size:21px;font-weight:750;letter-spacing:-.5px;padding:6px 12px 30px}.brand span{color:#59d59a}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#b9ccc3;text-align:left;padding:12px 14px;border-radius:9px;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#214237;color:white}.nav .icon{display:inline-block;width:26px;color:#69d7a4}.side-note{font-size:12px;color:#91a99e;line-height:1.55;padding:20px 12px}.main{min-width:0}.topbar{height:76px;background:white;border-bottom:1px solid #e5ece8;display:flex;align-items:center;justify-content:space-between;padding:0 34px}.top-title{font-weight:700}.top-right{display:flex;align-items:center;gap:12px;color:#60766c;font-size:13px}.dot{width:8px;height:8px;background:#27b878;border-radius:50%;display:inline-block}.content{max-width:1240px;margin:auto;padding:30px 34px 60px}.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin:0 0 22px}.page-head h1{font-size:26px;margin:0 0 5px;letter-spacing:-.6px}.sub{color:#71847b;font-size:14px}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:#fff;border:1px solid #e3ebe6;border-radius:13px;padding:19px;box-shadow:0 2px 8px #17352908}.stat-label{font-size:13px;color:#71847b}.stat-value{font-size:28px;font-weight:750;margin-top:10px;letter-spacing:-.5px}.stat-foot{font-size:12px;color:#8a9b93;margin-top:5px}.two{grid-template-columns:1.3fr .9fr}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;font-weight:700}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#76877f;font-weight:600;font-size:12px;padding:10px 9px;border-bottom:1px solid #e8eeea}td{padding:12px 9px;border-bottom:1px solid #edf1ee;vertical-align:middle}tbody tr:last-child td{border-bottom:0}.pill{display:inline-flex;border-radius:20px;padding:4px 9px;background:#e6f7ef;color:#167a4c;font-size:11px;font-weight:650}.pill.warn{background:#fff4df;color:#96660a}.pill.muted{background:#edf1ef;color:#68776f}.button{border:0;border-radius:8px;background:#147a52;color:white;padding:10px 14px;font:600 13px inherit;cursor:pointer}.button:hover{background:#0f6543}.button.secondary{background:#edf4f0;color:#325447}.button.small{padding:7px 10px;font-size:12px}.button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;gap:9px;align-items:center}.input,select{border:1px solid #d8e2dc;border-radius:8px;background:white;padding:10px 11px;font:inherit;font-size:13px;color:#20342d;min-width:0}.input:focus,select:focus{outline:2px solid #a4e8c5;border-color:#52bf87}.search{width:230px}.form-row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:6px;min-width:130px;flex:1}.field label{font-size:12px;color:#64776d}.field .input,.field select{width:100%}.notice{padding:14px 16px;border-radius:10px;background:#eaf7f0;color:#276747;font-size:13px;margin-bottom:17px;line-height:1.5}.notice.error{background:#fff0ed;color:#a13f32}.empty{padding:30px;text-align:center;color:#829188;font-size:14px}.list{display:grid;gap:10px}.list-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ee}.list-item:last-child{border-bottom:0}.muted-text{color:#76877f;font-size:12px}.total-line{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding:14px 0}.toast{position:fixed;right:24px;bottom:24px;background:#17352a;color:white;padding:13px 17px;border-radius:9px;box-shadow:0 8px 30px #0002;display:none;max-width:min(420px,calc(100vw - 32px));z-index:5}.toast.show{display:block}.toast.error{background:#a13f32}.hidden{display:none!important}.stack{display:grid;gap:16px}.page{display:none}.page.active{display:block}.item-row{display:grid;grid-template-columns:minmax(160px,1fr) 95px 120px 34px;gap:8px;align-items:center;margin:9px 0}.remove{border:0;background:transparent;color:#9c5b50;cursor:pointer;font-size:18px}.mobile-menu{display:none;border:0;background:#eff5f1;border-radius:8px;padding:9px}
     @media(max-width:900px){.layout{grid-template-columns:195px 1fr}.content{padding:24px 20px}.topbar{padding:0 20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
-    @media(max-width:640px){.layout{display:block}.sidebar{position:fixed;z-index:4;inset:0 auto 0 0;width:245px;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #0002}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-block}.topbar{height:64px;padding:0 15px}.content{padding:22px 14px 40px}.page-head{gap:10px}.page-head h1{font-size:23px}.stats{gap:10px}.card{padding:15px}.stat-value{font-size:24px}.search{width:100%}.toolbar{flex-wrap:wrap}.item-row{grid-template-columns:minmax(120px,1fr) 70px 94px 28px}.top-right .cluster{display:none}}
+    @media(max-width:640px){.layout{display:block}.sidebar{position:fixed;z-index:4;inset:0 auto 0 0;width:245px;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #0002}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-block}.topbar{height:64px;padding:0 15px}.content{padding:22px 14px 40px}.page-head{gap:10px}.page-head h1{font-size:23px}.stats{gap:10px}.card{padding:15px}.stat-value{font-size:24px}.search{width:100%}.toolbar{flex-wrap:wrap}.item-row{grid-template-columns:minmax(120px,1fr) 70px 94px 28px}.top-right .cluster{display:flex;align-items:center;gap:5px}.top-right .cluster label{display:none}.top-right .cluster select{max-width:110px;padding:5px}}
+    .product-dialog{border:1px solid #dce7df;border-radius:16px;padding:24px;width:min(460px,calc(100vw - 28px));color:#172b25;box-shadow:0 18px 60px #10251f33}.product-dialog::backdrop{background:#10251f77}.product-dialog .section-title{margin:0;font-size:20px}.product-dialog details summary{cursor:pointer;color:#526b60;font-size:14px}.product-dialog .input{min-height:42px}.product-dialog .field{min-width:0}.product-dialog .notice{margin:0}
   </style>
 </head>
 <body>
@@ -29,7 +30,7 @@
     <main class="main">
       <header class="topbar">
         <div class="top-title"><button class="mobile-menu" id="menu" aria-label="Open navigation">☰</button> <span id="top-title">Overview</span></div>
-        <div class="top-right"><span class="cluster">Main Shop</span><span class="dot"></span><span id="api-status">Connecting…</span></div>
+        <div class="top-right"><span class="cluster"><label for="shop-select">Shop · المحل</label> <select id="shop-select" class="input" aria-label="Select shop"></select> <button id="new-shop" class="button secondary small" type="button">＋ Shop</button></span><span class="dot"></span><span id="api-status">Connecting…</span></div>
       </header>
       <div class="content">
         <div id="notice" class="notice hidden"></div>
@@ -49,23 +50,35 @@
         <section class="page" id="page-products">
           <div class="page-head"><div><h1>Products</h1><div class="sub">Manage names, prices, barcodes, and reorder levels.</div></div></div>
           <article class="card stack"><div class="toolbar"><input class="input search" id="product-search" placeholder="Search name, SKU, barcode…"><button class="button secondary" data-refresh>↻ Refresh</button></div>
-            <form id="product-form" class="form-row">
-              <div class="field"><label for="p-name">Product name</label><input class="input" id="p-name" required placeholder="e.g. Arabica Coffee"></div>
-              <div class="field"><label for="p-sku">SKU</label><input class="input" id="p-sku" required placeholder="COF-250"></div>
-              <div class="field"><label for="p-barcode">Barcode</label><input class="input" id="p-barcode" placeholder="Optional"></div>
-              <div class="field"><label for="p-category">Category</label><input class="input" id="p-category" placeholder="General"></div>
-              <div class="field"><label for="p-price">Price</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
-              <div class="field"><label for="p-cost">Cost</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
-              <div class="field"><label for="p-stock">Opening stock</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0"></div>
-              <button class="button" type="submit">＋ Add product</button>
-            </form>
+            <div><button class="button" id="open-product">＋ Add product · إضافة منتج</button></div>
+            <dialog id="product-dialog" class="product-dialog">
+              <form id="product-form" class="stack">
+                <div class="section-title">Add a product · إضافة منتج <button class="button secondary small" type="button" id="close-product">✕</button></div>
+                <div class="sub">Enter the product details below. The barcode also becomes the SKU.</div>
+                <div class="field"><label for="p-name">Product name · اسم المنتج</label><input class="input" id="p-name" required placeholder="e.g. Milk 1 L"></div>
+                <div class="field"><label for="p-barcode">Barcode · الباركود</label><input class="input" id="p-barcode" required placeholder="Scan or type barcode"></div>
+                <div class="form-row">
+                  <div class="field"><label for="p-price">Selling price · سعر البيع</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
+                  <div class="field"><label for="p-stock">Starting quantity · الكمية</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
+                </div>
+                <details><summary>More details · تفاصيل إضافية</summary>
+                  <div class="stack" style="margin-top:12px">
+                    <div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Defaults to barcode"></div>
+                    <div class="field"><label for="p-category">Category · الفئة</label><input class="input" id="p-category" placeholder="General"></div>
+                    <div class="field"><label for="p-cost">Cost · تكلفة الشراء</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
+                  </div>
+                </details>
+                <div id="product-error" role="alert" class="notice error hidden"></div>
+                <button class="button" type="submit">Save product · حفظ المنتج</button>
+              </form>
+            </dialog>
             <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="products-table"></tbody></table></div>
           </article>
         </section>
         <section class="page" id="page-pos">
           <div class="page-head"><div><h1>Point of sale</h1><div class="sub">Build a basket and complete a checkout.</div></div></div>
           <div class="grid two">
-            <article class="card"><div class="section-title">Add items</div><div class="field"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div><div class="form-row" style="margin-top:12px"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div></article>
+            <article class="card"><div class="section-title">Add items · إضافة للفاتورة</div><div class="field"><label for="pos-search">Find by name or barcode · ابحث أو امسح الباركود</label><input class="input" id="pos-search" placeholder="Scan barcode or type product name"></div><div class="field" style="margin-top:12px"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div><div class="form-row" style="margin-top:12px"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div></article>
             <article class="card"><div class="section-title">Basket</div><div id="basket" class="list"></div><div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div><div class="form-row"><div class="field"><label for="payment">Payment method</label><select class="input" id="payment"><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></div><button id="checkout" class="button">Complete sale</button></div></article>
           </div>
         </section>
@@ -101,22 +114,60 @@
       </div>
     </main>
   </div>
+  <dialog id="shop-dialog" class="product-dialog">
+    <form id="shop-form" class="stack">
+      <div class="section-title">Add shop · إضافة محل</div>
+      <div class="field"><label for="shop-name">Shop name · اسم المحل</label><input class="input" id="shop-name" required></div>
+      <div class="field"><label for="shop-address">Address · العنوان</label><input class="input" id="shop-address"></div>
+      <div class="toolbar"><button class="button" type="submit">Save shop</button><button class="button secondary" type="button" id="cancel-shop">Cancel</button></div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script>
-    const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';
+    const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function toast(message,error=false){const el=document.querySelector('#toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200)}
-    async function api(path,options={}){const response=await fetch(base+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let body={};try{body=await response.json()}catch{}if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body}
+    async function api(path,options={}){
+      const scoped=currentShop&&!path.startsWith('/shops')&&!path.startsWith('/suppliers');
+      if(scoped){
+        path+=(path.includes('?')?'&':'?')+'shopId='+encodeURIComponent(currentShop);
+        if(options.body&&typeof options.body==='string'){
+          const body=JSON.parse(options.body);body.shopId=currentShop;options={...options,body:JSON.stringify(body)};
+        }
+      }
+      const response=await fetch(base+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+      let body={};try{body=await response.json()}catch{}
+      if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
+    }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
     function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
     async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory')await loadInventory();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
-    async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';if(activePage==='products')renderProducts()}
+    async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     function renderProducts(){const q=document.querySelector('#product-search').value.trim().toLowerCase();const list=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));document.querySelector('#products-table').innerHTML=list.length?list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}<div class="muted-text">${esc(p.barcode||'')}</div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><span class="pill ${p.stock<=p.reorderLevel?'warn':''}">${p.stock}</span></td><td><button class="button secondary small" data-adjust="${esc(p._id)}">Adjust</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No products match.</td></tr>';document.querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',()=>{gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust}))}
     document.querySelector('#product-search').addEventListener('input',renderProducts);
-    document.querySelector('#product-form').addEventListener('submit',async e=>{e.preventDefault();const val=id=>document.querySelector(id).value;try{await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku'),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});e.target.reset();document.querySelector('#p-stock').value=0;document.querySelector('#p-cost').value=0;toast('Product added');await refresh()}catch(err){toast(err.message,true)}});
+    const productDialog=document.querySelector('#product-dialog');
+    document.querySelector('#open-product').onclick=()=>{document.querySelector('#product-error').classList.add('hidden');productDialog.showModal();document.querySelector('#p-name').focus()};
+    document.querySelector('#close-product').onclick=()=>productDialog.close();
+    document.querySelector('#product-form').addEventListener('submit',async e=>{
+      e.preventDefault();const val=id=>document.querySelector(id).value.trim();
+      const error=document.querySelector('#product-error');error.classList.add('hidden');
+      const button=e.target.querySelector('[type=submit]');button.disabled=true;
+      try{
+        await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode'),barcode:val('#p-barcode'),category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});
+        e.target.reset();productDialog.close();toast('Product added · تمت إضافة المنتج');await refresh();
+      }catch(err){error.textContent=err.message;error.classList.remove('hidden')}finally{button.disabled=false}
+    });
+    function filterPosProducts(){
+      const q=document.querySelector('#pos-search').value.trim().toLowerCase();
+      const select=document.querySelector('#pos-product');
+      const matches=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));
+      select.innerHTML=matches.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)} · ${p.stock} in stock</option>`).join('')||'<option value="">No matching products</option>';
+    }
+    document.querySelector('#pos-search').addEventListener('input',filterPosProducts);
+    document.querySelector('#pos-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filterPosProducts();if(document.querySelector('#pos-product').value)document.querySelector('#add-to-basket').click()}});
     function renderBasket(){document.querySelector('#basket').innerHTML=basket.length?basket.map((line,i)=>`<div class="list-item"><div><strong>${esc(line.name)}</strong><div class="muted-text">${line.quantity} × ${money(line.unitPrice)}</div></div><strong>${money(line.quantity*line.unitPrice)}</strong><button class="remove" data-remove="${i}" aria-label="Remove">×</button></div>`).join(''):'<div class="empty">Your basket is empty.</div>';document.querySelector('#basket-total').textContent=money(basket.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0));document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()}))}
     document.querySelector('#add-to-basket').addEventListener('click',()=>{const product=products.find(p=>p._id===document.querySelector('#pos-product').value);const quantity=Number(document.querySelector('#pos-qty').value);if(!product||!Number.isInteger(quantity)||quantity<1)return toast('Choose a product and valid quantity.',true);if(product.stock<quantity)return toast(`Only ${product.stock} units available.`,true);const line=basket.find(item=>item.productId===product._id);if(line)line.quantity+=quantity;else basket.push({productId:product._id,name:product.name,unitPrice:product.price,quantity});renderBasket()});
     document.querySelector('#checkout').addEventListener('click',async()=>{if(!basket.length)return toast('Add items to the basket first.',true);try{const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});basket=[];renderBasket();toast(`Sale complete · ${result.data.receiptNumber}`);await loadProducts()}catch(e){toast(e.message,true)}});
@@ -131,7 +182,7 @@
     document.querySelector('#r-sale').addEventListener('change',fillReturnProducts);
     document.querySelector('#return-form').addEventListener('submit',async e=>{e.preventDefault();const saleId=document.querySelector('#r-sale').value;const productId=document.querySelector('#r-product').value;try{const result=await api('/returns',{method:'POST',body:JSON.stringify({saleId,reason:document.querySelector('#r-reason').value,items:[{productId,quantity:Number(document.querySelector('#r-qty').value),disposition:document.querySelector('#r-disposition').value}]})});e.target.reset();document.querySelector('#r-qty').value=1;toast(`Return recorded · refund ${money(result.data.totalRefund)}`);await loadReturns();await loadProducts()}catch(err){toast(err.message,true)}});
     document.querySelector('#order-form').addEventListener('submit',async e=>{e.preventDefault();const product=products.find(p=>p._id===document.querySelector('#o-product').value);if(!product)return toast('Choose a product.',true);try{await api('/orders',{method:'POST',body:JSON.stringify({supplier:document.querySelector('#o-supplier').value,supplierId:supplierRecords.find(s=>s.name===document.querySelector('#o-supplier').value)?._id,items:[{productId:product._id,quantity:Number(document.querySelector('#o-qty').value),unitCost:Number(document.querySelector('#o-cost').value)}]})});e.target.reset();document.querySelector('#o-qty').value=1;document.querySelector('#o-cost').value=0;toast('Draft order created');await loadOrders()}catch(err){toast(err.message,true)}});
-    renderBasket();refresh();
+    renderBasket();
 
     let supplierRecords=[];
     let editingSupplier=null;
@@ -160,6 +211,27 @@
     document.querySelector('#supplier-cancel').onclick=resetSupplier;
     document.querySelector('[data-page="suppliers"]').addEventListener('click',loadSuppliers);
     loadSuppliers();
+    const shopSelect=document.querySelector('#shop-select');
+    const shopDialog=document.querySelector('#shop-dialog');
+    async function loadShops(preferred=''){
+      const {data}=await api('/shops');
+      shopSelect.innerHTML=data.map(shop=>`<option value="${esc(shop._id)}">${esc(shop.name)}</option>`).join('');
+      const saved=preferred||localStorage.getItem('shoplite-shop')||'';
+      if(data.some(shop=>shop._id===saved))shopSelect.value=saved;
+      else if(data.some(shop=>shop.isDefault))shopSelect.value=data.find(shop=>shop.isDefault)._id;
+      currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);
+    }
+    shopSelect.onchange=()=>{currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);basket=[];renderBasket();refresh()};
+    document.querySelector('#new-shop').onclick=()=>shopDialog.showModal();
+    document.querySelector('#cancel-shop').onclick=()=>shopDialog.close();
+    document.querySelector('#shop-form').onsubmit=async e=>{
+      e.preventDefault();
+      try{
+        const {data}=await api('/shops',{method:'POST',body:JSON.stringify({name:document.querySelector('#shop-name').value,code:'shop-'+Date.now(),address:document.querySelector('#shop-address').value})});
+        e.target.reset();shopDialog.close();await loadShops(data._id);basket=[];renderBasket();await refresh();toast('Shop added');
+      }catch(err){toast(err.message,true)}
+    };
+    (async()=>{try{await loadShops()}catch(e){toast(e.message,true)}await refresh()})();
   </script>
 </body>
 </html>
