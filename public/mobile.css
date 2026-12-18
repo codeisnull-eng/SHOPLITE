@@ -1,0 +1,39 @@
+.quick-nav{display:none}
+#menu-backdrop[hidden],#connection-banner[hidden]{display:none!important}
+#menu-backdrop{position:fixed;inset:0;background:#10251f66;z-index:7}
+#connection-banner{position:sticky;top:0;background:#fff1d4;color:#704900;text-align:center;padding:10px;z-index:6;font-size:14px}
+#install-help p{line-height:1.7}
+@media(max-width:640px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 14px;position:sticky;top:0;z-index:3}
+  .top-right{display:contents}
+  .top-title{grid-row:1;grid-column:1;display:flex;align-items:center;gap:8px;min-width:0}
+  .appearance-controls{grid-row:1;grid-column:2;display:flex;gap:5px}
+  .top-right .cluster{grid-row:2;grid-column:1;display:flex;gap:5px;min-width:0}
+  .top-right .cluster select{max-width:100%;min-width:0;flex:1}
+  .top-right .cluster #new-shop{font-size:0;padding:6px 10px}
+  .top-right .cluster #new-shop::after{content:"+";font-size:18px}
+  #install-app{grid-row:2;grid-column:2;white-space:nowrap}
+  .top-right .dot,.top-right #api-status{display:none}
+  .sidebar{z-index:8;padding-top:calc(22px + env(safe-area-inset-top,0px));max-width:85vw}
+  .quick-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 18px #14291c12}
+  .quick-nav button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:9px;overflow-wrap:anywhere}
+  .quick-nav button span{font-size:20px;line-height:1}
+  .quick-nav button.active{background:var(--soft);color:var(--accent);font-weight:700}
+  .page-head{flex-direction:column;align-items:stretch;gap:12px}
+  .page-head .toolbar,.product-actions{flex-wrap:wrap}
+  .stats{gap:10px}.stats .card{padding:12px;min-height:100px}
+  .stat-value{font-size:24px;overflow-wrap:anywhere}
+  .card{min-width:0}
+  .input,select{font-size:16px;min-height:44px}
+  .button,.mobile-menu{min-height:42px}
+  .button.small{min-height:34px}
+  .form-row{align-items:stretch;flex-direction:column}
+  .field{min-width:0;width:100%}
+  .table-wrap{margin-inline:-8px;padding-inline:8px;overscroll-behavior-inline:contain}
+  .table-wrap table{min-width:480px}
+  .item-row{grid-template-columns:minmax(0,1fr) 58px auto 28px}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));inset-inline:12px;max-width:none}
+  dialog{max-height:calc(100dvh - 32px);overflow:auto}
+}
+@media(display-mode:standalone){#install-app{display:none}}

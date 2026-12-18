@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10251f">
   <title>ShopLite | Store dashboard</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ShopLite">
   <style>
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b25;background:#f4f7f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh}.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.sidebar{background:#10251f;color:#eaf4ef;padding:24px 16px}.brand{font-size:21px;font-weight:750;letter-spacing:-.5px;padding:6px 12px 30px}.brand span{color:#59d59a}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#b9ccc3;text-align:left;padding:12px 14px;border-radius:9px;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#214237;color:white}.nav .icon{display:inline-block;width:26px;color:#69d7a4}.side-note{font-size:12px;color:#91a99e;line-height:1.55;padding:20px 12px}.main{min-width:0}.topbar{height:76px;background:white;border-bottom:1px solid #e5ece8;display:flex;align-items:center;justify-content:space-between;padding:0 34px}.top-title{font-weight:700}.top-right{display:flex;align-items:center;gap:12px;color:#60766c;font-size:13px}.dot{width:8px;height:8px;background:#27b878;border-radius:50%;display:inline-block}.content{max-width:1240px;margin:auto;padding:30px 34px 60px}.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin:0 0 22px}.page-head h1{font-size:26px;margin:0 0 5px;letter-spacing:-.6px}.sub{color:#71847b;font-size:14px}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:#fff;border:1px solid #e3ebe6;border-radius:13px;padding:19px;box-shadow:0 2px 8px #17352908}.stat-label{font-size:13px;color:#71847b}.stat-value{font-size:28px;font-weight:750;margin-top:10px;letter-spacing:-.5px}.stat-foot{font-size:12px;color:#8a9b93;margin-top:5px}.two{grid-template-columns:1.3fr .9fr}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;font-weight:700}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#76877f;font-weight:600;font-size:12px;padding:10px 9px;border-bottom:1px solid #e8eeea}td{padding:12px 9px;border-bottom:1px solid #edf1ee;vertical-align:middle}tbody tr:last-child td{border-bottom:0}.pill{display:inline-flex;border-radius:20px;padding:4px 9px;background:#e6f7ef;color:#167a4c;font-size:11px;font-weight:650}.pill.warn{background:#fff4df;color:#96660a}.pill.muted{background:#edf1ef;color:#68776f}.button{border:0;border-radius:8px;background:#147a52;color:white;padding:10px 14px;font:600 13px inherit;cursor:pointer}.button:hover{background:#0f6543}.button.secondary{background:#edf4f0;color:#325447}.button.small{padding:7px 10px;font-size:12px}.button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;gap:9px;align-items:center}.input,select{border:1px solid #d8e2dc;border-radius:8px;background:white;padding:10px 11px;font:inherit;font-size:13px;color:#20342d;min-width:0}.input:focus,select:focus{outline:2px solid #a4e8c5;border-color:#52bf87}.search{width:230px}.form-row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:6px;min-width:130px;flex:1}.field label{font-size:12px;color:#64776d}.field .input,.field select{width:100%}.notice{padding:14px 16px;border-radius:10px;background:#eaf7f0;color:#276747;font-size:13px;margin-bottom:17px;line-height:1.5}.notice.error{background:#fff0ed;color:#a13f32}.empty{padding:30px;text-align:center;color:#829188;font-size:14px}.list{display:grid;gap:10px}.list-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ee}.list-item:last-child{border-bottom:0}.muted-text{color:#76877f;font-size:12px}.total-line{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding:14px 0}.toast{position:fixed;right:24px;bottom:24px;background:#17352a;color:white;padding:13px 17px;border-radius:9px;box-shadow:0 8px 30px #0002;display:none;max-width:min(420px,calc(100vw - 32px));z-index:5}.toast.show{display:block}.toast.error{background:#a13f32}.hidden{display:none!important}.stack{display:grid;gap:16px}.page{display:none}.page.active{display:block}.item-row{display:grid;grid-template-columns:minmax(160px,1fr) 95px 120px 34px;gap:8px;align-items:center;margin:9px 0}.remove{border:0;background:transparent;color:#9c5b50;cursor:pointer;font-size:18px}.mobile-menu{display:none;border:0;background:#eff5f1;border-radius:8px;padding:9px}
     @media(max-width:900px){.layout{grid-template-columns:195px 1fr}.content{padding:24px 20px}.topbar{padding:0 20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
@@ -12,6 +16,7 @@
     .product-dialog{border:1px solid #dce7df;border-radius:16px;padding:24px;width:min(460px,calc(100vw - 28px));color:#172b25;box-shadow:0 18px 60px #10251f33}.product-dialog::backdrop{background:#10251f77}.product-dialog .section-title{margin:0;font-size:20px}.product-dialog details summary{cursor:pointer;color:#526b60;font-size:14px}.product-dialog .input{min-height:42px}.product-dialog .field{min-width:0}.product-dialog .notice{margin:0}
   </style>
   <link rel="stylesheet" href="/appearance.css">
+  <link rel="stylesheet" href="/mobile.css">
 </head>
 <body>
   <div class="layout">
@@ -36,7 +41,7 @@
     <main class="main">
       <header class="topbar">
         <div class="top-title"><button class="mobile-menu" id="menu" aria-label="Open navigation">☰</button> <span id="top-title">Overview</span></div>
-        <div class="top-right"><span class="cluster"><label for="shop-select">Branch</label> <select id="shop-select" class="input" aria-label="Select shop"></select> <button id="new-shop" class="button secondary small" type="button">＋ Branch</button></span><div class="appearance-controls"><button id="language-toggle" class="button secondary small" type="button" translate="no">العربية</button><button id="theme-toggle" class="button secondary small" type="button">Dark</button></div><span class="dot"></span><span id="api-status">Connecting…</span></div>
+        <div class="top-right"><span class="cluster"><label for="shop-select">Branch</label> <select id="shop-select" class="input" aria-label="Select shop"></select> <button id="new-shop" class="button secondary small" type="button">＋ Branch</button></span><div class="appearance-controls"><button id="language-toggle" class="button secondary small" type="button" translate="no">العربية</button><button id="theme-toggle" class="button secondary small" type="button">Dark</button></div><button id="install-app" class="button secondary small" type="button">Install app</button><span class="dot"></span><span id="api-status">Connecting…</span></div>
       </header>
       <div class="content">
         <div id="notice" class="notice hidden"></div>
@@ -143,6 +148,19 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <div id="menu-backdrop" hidden></div>
+  <nav class="quick-nav" aria-label="Quick navigation">
+    <button data-go="dashboard"><span aria-hidden="true">▦</span>Dashboard</button>
+    <button data-go="products"><span aria-hidden="true">▤</span>Products</button>
+    <button data-go="pos"><span aria-hidden="true">▣</span>Point of sale</button>
+    <button data-go="inventory"><span aria-hidden="true">▥</span>Inventory</button>
+    <button id="quick-more"><span aria-hidden="true">☰</span>More</button>
+  </nav>
+  <div id="connection-banner" hidden>Internet connection required</div>
+  <dialog id="install-help" class="product-dialog">
+    <h2 id="install-title"></h2><p id="install-instructions"></p>
+    <button class="button" id="install-close" type="button">OK</button>
+  </dialog>
   <script src="/appearance.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
@@ -162,7 +180,7 @@
       if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
     }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
-    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');return refresh()}
+    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
     async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
@@ -316,5 +334,6 @@
     };
     (async()=>{try{await loadShops()}catch(e){toast(e.message,true)}await refresh()})();
   </script>
+  <script src="/pwa.js"></script>
 </body>
 </html>

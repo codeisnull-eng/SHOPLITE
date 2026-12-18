@@ -1,5 +1,7 @@
 (() => {
   const ar = {
+    'Install app':'تثبيت التطبيق','More':'المزيد','Quick navigation':'التنقل السريع',
+    'Internet connection required':'يلزم الاتصال بالإنترنت','OK':'موافق','Main navigation':'القائمة الرئيسية',
     'Dashboard':'لوحة التحكم','Branches':'الفروع','Products':'المنتجات','Point of sale':'نقطة البيع',
     'Workspace':'مساحة العمل','Store operations':'عمليات المتجر','Resources':'الموارد',
     'Add branch':'إضافة فرع','Edit branch':'تعديل الفرع','Branch saved':'تم حفظ الفرع',
