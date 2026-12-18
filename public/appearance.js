@@ -1,0 +1,132 @@
+(() => {
+  const ar = {
+    'Dashboard':'لوحة التحكم','Branches':'الفروع','Products':'المنتجات','Point of sale':'نقطة البيع',
+    'Workspace':'مساحة العمل','Store operations':'عمليات المتجر','Resources':'الموارد',
+    'Add branch':'إضافة فرع','Edit branch':'تعديل الفرع','Branch saved':'تم حفظ الفرع',
+    'No sales recorded yet.':'لا توجد مبيعات بعد.','No stock movements yet.':'لا توجد حركات مخزون بعد.',
+    'Product added':'تمت إضافة المنتج','Stock adjustment saved':'تم حفظ تعديل المخزون',
+    'Supplier saved':'تم حفظ المورد','Supplier archived':'تمت أرشفة المورد','Shop added':'تمت إضافة الفرع',
+    'Supplier confirmation recorded':'تم تسجيل تأكيد المورد','Delivery received into stock':'تم استلام البضاعة للمخزون',
+    'Draft order created':'تم إنشاء مسودة الطلب','Remove':'إزالة',
+    'Returns':'المرتجعات','Inventory':'المخزون','Purchase orders':'طلبات الشراء','Suppliers':'الموردون',
+    'Project guide':'دليل المشروع','Store management':'إدارة المتاجر','Overview':'نظرة عامة',
+    'Branch':'الفرع','＋ Branch':'＋ فرع','Branch dashboard':'لوحة الفرع',
+    'Review the selected branch’s sales, products and stock.':'تابع مبيعات ومنتجات ومخزون الفرع المختار.',
+    'New sale':'بيع جديد','↻ Refresh':'↻ تحديث','Sales today':'مبيعات اليوم','Completed transactions':'عمليات مكتملة',
+    'Revenue today':'إيرادات اليوم','Before returns':'قبل المرتجعات','Active products':'المنتجات النشطة',
+    'In the catalog':'في الكتالوج','Open purchase orders':'طلبات الشراء المفتوحة','Draft or confirmed':'مسودة أو مؤكد',
+    'Recent sales':'المبيعات الأخيرة','Low stock':'مخزون منخفض','View stock':'عرض المخزون',
+    'Choose a branch to view its sales and inventory.':'اختر فرعًا لعرض مبيعاته ومخزونه.',
+    '＋ Add branch':'＋ إضافة فرع','View branches':'عرض الفروع','Selected branch':'الفرع المختار','Open branch':'فتح الفرع',
+    'Manage names, prices, barcodes, and reorder levels.':'أدر أسماء المنتجات وأسعارها وباركوداتها وحدود إعادة الطلب.',
+    '＋ Add product':'＋ إضافة منتج','Add a product':'إضافة منتج','Enter the product details below. The barcode also becomes the SKU.':'أدخل تفاصيل المنتج. سيُستخدم الباركود رمزًا للمنتج تلقائيًا.',
+    'Product name':'اسم المنتج','Barcode':'الباركود','Selling price':'سعر البيع','Starting quantity':'الكمية الافتتاحية',
+    'More details':'تفاصيل إضافية','SKU (optional)':'رمز المنتج (اختياري)','Category':'الفئة','Cost':'تكلفة الشراء',
+    'Save product':'حفظ المنتج','Product':'المنتج','SKU / Barcode':'الرمز / الباركود','Price':'السعر','Stock':'المخزون',
+    'Adjust':'تعديل','Build a basket and complete a checkout.':'أضف المنتجات إلى السلة وأكمل البيع.',
+    'Add items':'إضافة للفاتورة','Find by name or barcode':'ابحث بالاسم أو الباركود','Quantity':'الكمية',
+    'Add to basket':'إضافة للسلة','Basket':'السلة','Total':'الإجمالي','Payment method':'طريقة الدفع',
+    'Cash':'نقدي','Card':'بطاقة','Other':'أخرى','Complete sale':'إكمال البيع',
+    'Record a return against an existing receipt.':'سجّل مرتجعًا لفاتورة موجودة.', 'Record a return':'تسجيل مرتجع',
+    'Sale receipt':'فاتورة البيع','Item':'الصنف','Stock outcome':'حالة المخزون','Return to stock':'إعادة للمخزون',
+    'Write off':'استبعاد من المخزون','Reason':'السبب','Record return':'حفظ المرتجع','Recent returns':'المرتجعات الأخيرة',
+    'Review available quantities and record counted stock with a reason.':'راجع الكميات وسجّل الجرد مع توضيح السبب.',
+    'Counted quantity':'الكمية بعد الجرد','Save adjustment':'حفظ التعديل','On hand':'الكمية المتاحة','Reorder at':'حد إعادة الطلب',
+    'Status':'الحالة','In stock':'متوفر','Stock movements':'حركات المخزون',
+    'Create a supplier order, confirm it, then receive the delivery.':'أنشئ طلب شراء وأكّده ثم سجّل الاستلام.',
+    'New order':'طلب جديد','Supplier':'المورد','Unit cost':'تكلفة الوحدة','Create draft order':'إنشاء مسودة الطلب',
+    'Orders':'الطلبات','Manage supplier contact details.':'أدر بيانات التواصل مع الموردين.','Name':'الاسم','Email':'البريد الإلكتروني',
+    'Phone':'الهاتف','Address':'العنوان','Add supplier':'إضافة مورد','Save supplier':'حفظ المورد','Cancel':'إلغاء',
+    'Edit':'تعديل','Archive':'أرشفة','Add shop':'إضافة فرع','Shop name':'اسم الفرع','Save shop':'حفظ الفرع',
+    'A walkthrough of the ShopLite store management project.':'جولة في مشروع إدارة المتاجر ShopLite.',
+    'Demo walkthrough':'خطوات العرض','Select a branch from the top bar.':'اختر فرعًا من الشريط العلوي.',
+    'Add a product with its barcode, price and starting quantity.':'أضف منتجًا مع الباركود والسعر والكمية الافتتاحية.',
+    'Open Point of sale, find the product and complete a sale.':'افتح نقطة البيع وابحث عن المنتج وأكمل البيع.',
+    'Review the stock movement and record a return if needed.':'راجع حركة المخزون وسجّل مرتجعًا عند الحاجة.',
+    'Create a purchase order, confirm it and receive the delivery.':'أنشئ طلب شراء وأكّده وسجّل استلامه.',
+    'Return to the dashboard to review the branch totals.':'ارجع للوحة التحكم لمراجعة إجماليات الفرع.',
+    'Connecting…':'جارٍ الاتصال…','Connected':'متصل','API unavailable':'الاتصال غير متاح',
+    'No sales recorded today.':'لا توجد مبيعات اليوم.','Stock levels look good.':'كميات المخزون جيدة.',
+    'No products match.':'لا توجد منتجات مطابقة.','No products yet':'لا توجد منتجات بعد','No matching products':'لا توجد منتجات مطابقة',
+    'Your basket is empty.':'السلة فارغة.','No inventory balances yet.':'لا توجد أرصدة مخزون بعد.',
+    'No purchase orders yet.':'لا توجد طلبات شراء بعد.','No sales found':'لا توجد فواتير',
+    'No returnable items':'لا توجد أصناف قابلة للإرجاع','No returns recorded yet.':'لا توجد مرتجعات بعد.',
+    'No suppliers yet.':'لا يوجد موردون بعد.','Confirm':'تأكيد','Receive':'استلام','draft':'مسودة','ordered':'مؤكد',
+    'received':'مستلم','cancelled':'ملغى','expired':'منتهي','restock':'إعادة للمخزون','writeOff':'استبعاد',
+    'Search name, SKU, barcode…':'ابحث بالاسم أو الرمز أو الباركود…','Scan or type barcode':'امسح الباركود أو اكتبه',
+    'Scan barcode or type product name':'امسح الباركود أو اكتب اسم المنتج','e.g. Milk 1 L':'مثال حليب ١ لتر',
+    'Defaults to barcode':'يُستخدم الباركود تلقائيًا','General':'عام','Optional':'اختياري',
+    'Physical count, damaged stock…':'جرد فعلي، تلف في المخزون…','Select or enter supplier name':'اختر المورد أو اكتب اسمه',
+    'Select shop':'اختر الفرع','Open navigation':'فتح القائمة'
+  };
+  const original = new WeakMap();
+  const attributes = new WeakMap();
+  let language = localStorage.getItem('shoplite-language') === 'ar' ? 'ar' : 'en';
+  let theme = localStorage.getItem('shoplite-theme') === 'dark' ? 'dark' : 'light';
+  function translateText(value) {
+    const key = value.trim();
+    if (language !== 'ar') return value;
+    if (ar[key]) return value.replace(key, ar[key]);
+    if (key.includes(' in stock')) return value.replace(/(\d+) in stock/g, 'متوفر: $1');
+    if (/^\d+ left$/.test(key)) return value.replace(key, 'المتبقي: ' + key.split(' ')[0]);
+    if (key.startsWith('Sale complete · ')) return value.replace('Sale complete', 'اكتمل البيع');
+    if (key.startsWith('Return recorded · refund ')) return value.replace('Return recorded · refund', 'تم تسجيل المرتجع · المبلغ');
+    const match = key.match(/^(＋ )?(.+?) · (.+)$/);
+    if (match && ar[match[2]]) return value.replace(key, (match[1] || '') + ar[match[2]]);
+    return value;
+  }
+  function visit(root) {
+    if (root.nodeType === Node.TEXT_NODE) {
+      if (root.parentElement?.closest('script,style,[translate="no"]')) return;
+      const previous = original.get(root);
+      const source = previous && root.nodeValue === previous.rendered ? previous.source : root.nodeValue;
+      const rendered = translateText(source);
+      original.set(root, { source, rendered });
+      if (root.nodeValue !== rendered) root.nodeValue = rendered;
+      return;
+    }
+    if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      if (root.matches('script,style,[translate="no"]')) return;
+      for (const attr of ['placeholder','aria-label']) {
+        if (!root.hasAttribute(attr)) continue;
+        let saved = attributes.get(root) || {};
+        const current = root.getAttribute(attr);
+        const source = saved[attr] && current === saved[attr].rendered ? saved[attr].source : current;
+        const rendered = translateText(source);
+        saved[attr] = { source, rendered }; attributes.set(root, saved);
+        if (current !== rendered) root.setAttribute(attr, rendered);
+      }
+    }
+    for (const child of root.childNodes) visit(child);
+  }
+  function applyAppearance() {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.theme = theme;
+    const langButton = document.querySelector('#language-toggle');
+    const themeButton = document.querySelector('#theme-toggle');
+    if (langButton) langButton.textContent = language === 'ar' ? 'English' : 'العربية';
+    if (themeButton) themeButton.textContent = language === 'ar'
+      ? (theme === 'dark' ? 'فاتح' : 'داكن') : (theme === 'dark' ? 'Light' : 'Dark');
+    visit(document.body);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    applyAppearance();
+    document.querySelector('#language-toggle').addEventListener('click', () => {
+      language = language === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('shoplite-language', language); applyAppearance();
+    });
+    document.querySelector('#theme-toggle').setAttribute('translate','no');
+    document.querySelector('#theme-toggle').addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('shoplite-theme', theme); applyAppearance();
+    });
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') visit(record.target);
+        else for (const node of record.addedNodes) visit(node);
+      }
+    }).observe(document.body, { childList:true, characterData:true, subtree:true });
+  });
+})();

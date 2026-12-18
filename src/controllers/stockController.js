@@ -78,6 +78,14 @@ export async function createShop(req, res) {
   res.status(201).json({ success: true, data: shop });
 }
 
+export async function updateShop(req, res) {
+  const changes = Object.fromEntries(Object.entries(req.body).filter(([key]) => ['name', 'address'].includes(key)));
+  if (!Object.keys(changes).length) throw new ApiError(400, 'Provide a branch name or address.');
+  const shop = await Shop.findOneAndUpdate({ _id: req.params.id, isActive: true }, changes, { new: true, runValidators: true });
+  if (!shop) throw new ApiError(404, 'Branch not found.');
+  res.json({ success: true, data: shop });
+}
+
 export async function listShops(req, res) {
   await ensureInitialBranches();
   const shops = await Shop.find({ isActive: true }).sort({ isDefault: -1, name: 1 });

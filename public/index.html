@@ -11,31 +11,37 @@
     @media(max-width:640px){.layout{display:block}.sidebar{position:fixed;z-index:4;inset:0 auto 0 0;width:245px;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #0002}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-block}.topbar{height:64px;padding:0 15px}.content{padding:22px 14px 40px}.page-head{gap:10px}.page-head h1{font-size:23px}.stats{gap:10px}.card{padding:15px}.stat-value{font-size:24px}.search{width:100%}.toolbar{flex-wrap:wrap}.item-row{grid-template-columns:minmax(120px,1fr) 70px 94px 28px}.top-right .cluster{display:flex;align-items:center;gap:5px}.top-right .cluster label{display:none}.top-right .cluster select{max-width:110px;padding:5px}}
     .product-dialog{border:1px solid #dce7df;border-radius:16px;padding:24px;width:min(460px,calc(100vw - 28px));color:#172b25;box-shadow:0 18px 60px #10251f33}.product-dialog::backdrop{background:#10251f77}.product-dialog .section-title{margin:0;font-size:20px}.product-dialog details summary{cursor:pointer;color:#526b60;font-size:14px}.product-dialog .input{min-height:42px}.product-dialog .field{min-width:0}.product-dialog .notice{margin:0}
   </style>
+  <link rel="stylesheet" href="/appearance.css">
 </head>
 <body>
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="brand">shop<span>lite</span></div>
       <nav class="nav" aria-label="Main navigation">
+        <div class="nav-heading">Workspace</div>
         <button class="active" data-page="dashboard"><span class="icon">▦</span> Dashboard</button>
+        <button data-page="branches"><span class="icon">▧</span> Branches</button>
+        <div class="nav-heading">Store operations</div>
         <button data-page="products"><span class="icon">▤</span> Products</button>
         <button data-page="pos"><span class="icon">▣</span> Point of sale</button>
         <button data-page="returns"><span class="icon">↶</span> Returns</button>
         <button data-page="inventory"><span class="icon">▥</span> Inventory</button>
         <button data-page="orders"><span class="icon">▧</span> Purchase orders</button>
         <button data-page="suppliers"><span class="icon">♧</span> Suppliers</button>
+        <div class="nav-heading">Resources</div>
+        <button data-page="guide"><span class="icon">ⓘ</span> Project guide</button>
       </nav>
-      <div class="side-note">ShopLite<br>Store management · إدارة الفروع</div>
+      <div class="side-note">ShopLite<br>Store management</div>
     </aside>
     <main class="main">
       <header class="topbar">
         <div class="top-title"><button class="mobile-menu" id="menu" aria-label="Open navigation">☰</button> <span id="top-title">Overview</span></div>
-        <div class="top-right"><span class="cluster"><label for="shop-select">Shop · المحل</label> <select id="shop-select" class="input" aria-label="Select shop"></select> <button id="new-shop" class="button secondary small" type="button">＋ Shop</button></span><span class="dot"></span><span id="api-status">Connecting…</span></div>
+        <div class="top-right"><span class="cluster"><label for="shop-select">Branch</label> <select id="shop-select" class="input" aria-label="Select shop"></select> <button id="new-shop" class="button secondary small" type="button">＋ Branch</button></span><div class="appearance-controls"><button id="language-toggle" class="button secondary small" type="button" translate="no">العربية</button><button id="theme-toggle" class="button secondary small" type="button">Dark</button></div><span class="dot"></span><span id="api-status">Connecting…</span></div>
       </header>
       <div class="content">
         <div id="notice" class="notice hidden"></div>
         <section class="page active" id="page-dashboard">
-          <div class="page-head"><div><h1>Branch dashboard · لوحة الفرع</h1><div class="sub">Review the selected branch’s sales, products and stock.</div></div><div class="toolbar"><button class="button" data-go="pos">New sale · بيع جديد</button><button class="button secondary" data-refresh>↻ Refresh</button></div></div>
+          <div class="page-head"><div><h1>Branch dashboard</h1><div class="sub">Review the selected branch’s sales, products and stock.</div></div><div class="toolbar"><button class="button" data-go="pos">New sale</button><button class="button secondary" data-refresh>↻ Refresh</button></div></div>
           <div class="grid stats">
             <article class="card"><div class="stat-label">Sales today</div><div class="stat-value" id="sales-count">—</div><div class="stat-foot">Completed transactions</div></article>
             <article class="card"><div class="stat-label">Revenue today</div><div class="stat-value" id="revenue">—</div><div class="stat-foot">Before returns</div></article>
@@ -47,29 +53,33 @@
             <article class="card"><div class="section-title">Low stock <button class="button secondary small" data-go="inventory">View stock</button></div><div id="low-stock" class="list"></div></article>
           </div>
         </section>
+        <section class="page" id="page-branches">
+          <div class="page-head"><div><h1>Branches</h1><div class="sub">Choose a branch to view its sales and inventory.</div></div><button class="button" id="add-branch">＋ Add branch</button></div>
+          <div id="branch-cards" class="grid branch-grid"></div>
+        </section>
         <section class="page" id="page-products">
           <div class="page-head"><div><h1>Products</h1><div class="sub">Manage names, prices, barcodes, and reorder levels.</div></div></div>
           <article class="card stack"><div class="toolbar"><input class="input search" id="product-search" placeholder="Search name, SKU, barcode…"><button class="button secondary" data-refresh>↻ Refresh</button></div>
-            <div><button class="button" id="open-product">＋ Add product · إضافة منتج</button></div>
+            <div><button class="button" id="open-product">＋ Add product</button></div>
             <dialog id="product-dialog" class="product-dialog">
               <form id="product-form" class="stack">
-                <div class="section-title">Add a product · إضافة منتج <button class="button secondary small" type="button" id="close-product">✕</button></div>
+                <div class="section-title">Add a product<button class="button secondary small" type="button" id="close-product">✕</button></div>
                 <div class="sub">Enter the product details below. The barcode also becomes the SKU.</div>
-                <div class="field"><label for="p-name">Product name · اسم المنتج</label><input class="input" id="p-name" required placeholder="e.g. Milk 1 L"></div>
-                <div class="field"><label for="p-barcode">Barcode · الباركود</label><input class="input" id="p-barcode" required placeholder="Scan or type barcode"></div>
+                <div class="field"><label for="p-name">Product name</label><input class="input" id="p-name" required placeholder="e.g. Milk 1 L"></div>
+                <div class="field"><label for="p-barcode">Barcode</label><input class="input" id="p-barcode" required placeholder="Scan or type barcode"></div>
                 <div class="form-row">
-                  <div class="field"><label for="p-price">Selling price · سعر البيع</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
-                  <div class="field"><label for="p-stock">Starting quantity · الكمية</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
+                  <div class="field"><label for="p-price">Selling price</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
+                  <div class="field"><label for="p-stock">Starting quantity</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
                 </div>
-                <details><summary>More details · تفاصيل إضافية</summary>
+                <details><summary>More details</summary>
                   <div class="stack" style="margin-top:12px">
                     <div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Defaults to barcode"></div>
-                    <div class="field"><label for="p-category">Category · الفئة</label><input class="input" id="p-category" placeholder="General"></div>
-                    <div class="field"><label for="p-cost">Cost · تكلفة الشراء</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
+                    <div class="field"><label for="p-category">Category</label><input class="input" id="p-category" placeholder="General"></div>
+                    <div class="field"><label for="p-cost">Cost</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
                   </div>
                 </details>
                 <div id="product-error" role="alert" class="notice error hidden"></div>
-                <button class="button" type="submit">Save product · حفظ المنتج</button>
+                <button class="button" type="submit">Save product</button>
               </form>
             </dialog>
             <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="products-table"></tbody></table></div>
@@ -78,9 +88,10 @@
         <section class="page" id="page-pos">
           <div class="page-head"><div><h1>Point of sale</h1><div class="sub">Build a basket and complete a checkout.</div></div></div>
           <div class="grid two">
-            <article class="card"><div class="section-title">Add items · إضافة للفاتورة</div><div class="field"><label for="pos-search">Find by name or barcode · ابحث أو امسح الباركود</label><input class="input" id="pos-search" placeholder="Scan barcode or type product name"></div><div class="field" style="margin-top:12px"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div><div class="form-row" style="margin-top:12px"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div></article>
+            <article class="card"><div class="section-title">Add items</div><div class="field"><label for="pos-search">Find by name or barcode</label><input class="input" id="pos-search" placeholder="Scan barcode or type product name"></div><div class="field" style="margin-top:12px"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div><div class="form-row" style="margin-top:12px"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div></article>
             <article class="card"><div class="section-title">Basket</div><div id="basket" class="list"></div><div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div><div class="form-row"><div class="field"><label for="payment">Payment method</label><select class="input" id="payment"><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></div><button id="checkout" class="button">Complete sale</button></div></article>
           </div>
+          <article class="card stack history-card"><div class="section-title">Recent sales</div><div id="sales-history" class="list"></div></article>
         </section>
         <section class="page" id="page-returns">
           <div class="page-head"><div><h1>Returns</h1><div class="sub">Record a return against an existing receipt.</div></div></div>
@@ -89,6 +100,7 @@
         <section class="page" id="page-inventory">
           <div class="page-head"><div><h1>Inventory</h1><div class="sub">Review available quantities and record counted stock with a reason.</div></div><button class="button secondary" data-refresh>↻ Refresh</button></div>
           <article class="card stack"><form id="adjust-form" class="form-row"><div class="field"><label for="adj-product">Product</label><select class="input" id="adj-product" required></select></div><div class="field"><label for="adj-qty">Counted quantity</label><input class="input" id="adj-qty" type="number" min="0" step="1" required></div><div class="field"><label for="adj-reason">Reason</label><input class="input" id="adj-reason" required placeholder="Physical count, damaged stock…"></div><button class="button" type="submit">Save adjustment</button></form><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Status</th></tr></thead><tbody id="inventory-table"></tbody></table></div></article>
+          <article class="card stack history-card"><div class="section-title">Stock movements</div><div id="movement-history" class="list"></div></article>
         </section>
         <section class="page" id="page-orders">
           <div class="page-head"><div><h1>Purchase orders</h1><div class="sub">Create a supplier order, confirm it, then receive the delivery.</div></div><button class="button secondary" data-refresh>↻ Refresh</button></div>
@@ -111,18 +123,26 @@
             <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th></th></tr></thead><tbody id="suppliers-table"></tbody></table></div>
           </article>
         </section>
+        <section class="page" id="page-guide">
+          <div class="page-head"><div><h1>Project guide</h1><div class="sub">A walkthrough of the ShopLite store management project.</div></div></div>
+          <article class="card stack"><div class="section-title">Demo walkthrough</div>
+            <ol class="guide-list"><li>Select a branch from the top bar.</li><li>Add a product with its barcode, price and starting quantity.</li><li>Open Point of sale, find the product and complete a sale.</li><li>Review the stock movement and record a return if needed.</li><li>Create a purchase order, confirm it and receive the delivery.</li><li>Return to the dashboard to review the branch totals.</li></ol>
+            <div class="toolbar"><button class="button" data-go="branches">View branches</button><button class="button secondary" data-go="dashboard">Dashboard</button></div>
+          </article>
+        </section>
       </div>
     </main>
   </div>
   <dialog id="shop-dialog" class="product-dialog">
     <form id="shop-form" class="stack">
-      <div class="section-title">Add shop · إضافة محل</div>
-      <div class="field"><label for="shop-name">Shop name · اسم المحل</label><input class="input" id="shop-name" required></div>
-      <div class="field"><label for="shop-address">Address · العنوان</label><input class="input" id="shop-address"></div>
+      <div class="section-title" id="shop-dialog-title">Add branch</div>
+      <div class="field"><label for="shop-name">Shop name</label><input class="input" id="shop-name" required></div>
+      <div class="field"><label for="shop-address">Address</label><input class="input" id="shop-address"></div>
       <div class="toolbar"><button class="button" type="submit">Save shop</button><button class="button secondary" type="button" id="cancel-shop">Cancel</button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <script src="/appearance.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
@@ -141,12 +161,12 @@
       if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
     }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
-    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');refresh()}
+    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
-    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory')await loadInventory();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
+    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
-    function renderProducts(){const q=document.querySelector('#product-search').value.trim().toLowerCase();const list=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));document.querySelector('#products-table').innerHTML=list.length?list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}<div class="muted-text">${esc(p.barcode||'')}</div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><span class="pill ${p.stock<=p.reorderLevel?'warn':''}">${p.stock}</span></td><td><button class="button secondary small" data-adjust="${esc(p._id)}">Adjust</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No products match.</td></tr>';document.querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',()=>{gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust}))}
+    function renderProducts(){const q=document.querySelector('#product-search').value.trim().toLowerCase();const list=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));document.querySelector('#products-table').innerHTML=list.length?list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}<div class="muted-text">${esc(p.barcode||'')}</div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><span class="pill ${p.stock<=p.reorderLevel?'warn':''}">${p.stock}</span></td><td><button class="button secondary small" data-adjust="${esc(p._id)}">Adjust</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No products match.</td></tr>';document.querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',async()=>{await gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust}))}
     document.querySelector('#product-search').addEventListener('input',renderProducts);
     const productDialog=document.querySelector('#product-dialog');
     document.querySelector('#open-product').onclick=()=>{document.querySelector('#product-error').classList.add('hidden');productDialog.showModal();document.querySelector('#p-name').focus()};
@@ -157,7 +177,7 @@
       const button=e.target.querySelector('[type=submit]');button.disabled=true;
       try{
         await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode'),barcode:val('#p-barcode'),category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});
-        e.target.reset();productDialog.close();toast('Product added · تمت إضافة المنتج');await refresh();
+        e.target.reset();productDialog.close();toast('Product added');await refresh();
       }catch(err){error.textContent=err.message;error.classList.remove('hidden')}finally{button.disabled=false}
     });
     function filterPosProducts(){
@@ -167,10 +187,18 @@
       select.innerHTML=matches.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)} · ${p.stock} in stock</option>`).join('')||'<option value="">No matching products</option>';
     }
     document.querySelector('#pos-search').addEventListener('input',filterPosProducts);
-    document.querySelector('#pos-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filterPosProducts();if(document.querySelector('#pos-product').value)document.querySelector('#add-to-basket').click()}});
+    document.querySelector('#pos-search').addEventListener('keydown',e=>{
+      if(e.key!=='Enter')return;
+      e.preventDefault();filterPosProducts();
+      const query=e.target.value.trim().toLowerCase();
+      const exact=products.find(p=>[p.barcode,p.sku,p.name].some(v=>String(v||'').toLowerCase()===query));
+      const select=document.querySelector('#pos-product');
+      if(exact)select.value=exact._id;
+      if(exact||select.options.length===1&&select.value)document.querySelector('#add-to-basket').click();
+    });
     function renderBasket(){document.querySelector('#basket').innerHTML=basket.length?basket.map((line,i)=>`<div class="list-item"><div><strong>${esc(line.name)}</strong><div class="muted-text">${line.quantity} × ${money(line.unitPrice)}</div></div><strong>${money(line.quantity*line.unitPrice)}</strong><button class="remove" data-remove="${i}" aria-label="Remove">×</button></div>`).join(''):'<div class="empty">Your basket is empty.</div>';document.querySelector('#basket-total').textContent=money(basket.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0));document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()}))}
     document.querySelector('#add-to-basket').addEventListener('click',()=>{const product=products.find(p=>p._id===document.querySelector('#pos-product').value);const quantity=Number(document.querySelector('#pos-qty').value);if(!product||!Number.isInteger(quantity)||quantity<1)return toast('Choose a product and valid quantity.',true);if(product.stock<quantity)return toast(`Only ${product.stock} units available.`,true);const line=basket.find(item=>item.productId===product._id);if(line)line.quantity+=quantity;else basket.push({productId:product._id,name:product.name,unitPrice:product.price,quantity});renderBasket()});
-    document.querySelector('#checkout').addEventListener('click',async()=>{if(!basket.length)return toast('Add items to the basket first.',true);try{const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});basket=[];renderBasket();toast(`Sale complete · ${result.data.receiptNumber}`);await loadProducts()}catch(e){toast(e.message,true)}});
+    document.querySelector('#checkout').addEventListener('click',async()=>{if(!basket.length)return toast('Add items to the basket first.',true);try{const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});basket=[];renderBasket();toast(`Sale complete · ${result.data.receiptNumber}`);await loadProducts();await loadSalesHistory()}catch(e){toast(e.message,true)}});
     async function loadInventory(){const {data}=await api('/stocks');document.querySelector('#inventory-table').innerHTML=data.length?data.map(row=>`<tr><td><strong>${esc(row.product?.name||'Unknown product')}</strong></td><td>${esc(row.product?.sku||'')}</td><td>${row.quantity}</td><td>${row.product?.reorderLevel??'—'}</td><td>${row.isLowStock?'<span class="pill warn">Low stock</span>':'<span class="pill">In stock</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No inventory balances yet.</td></tr>'}
     document.querySelector('#adjust-form').addEventListener('submit',async e=>{e.preventDefault();try{await api('/stocks/adjustments',{method:'POST',body:JSON.stringify({productId:document.querySelector('#adj-product').value,countedQuantity:Number(document.querySelector('#adj-qty').value),reason:document.querySelector('#adj-reason').value})});e.target.reset();toast('Stock adjustment saved');await loadProducts();await loadInventory()}catch(err){toast(err.message,true)}});
     async function loadOrders(){const {data}=await api('/orders');document.querySelector('#orders-list').innerHTML=data.length?data.map(o=>`<div class="list-item"><div><strong>${esc(o.orderNumber)}</strong><div class="muted-text">${esc(o.supplier)} · ${o.items?.length||0} item(s) · ${money(o.totalCost)}</div><div class="muted-text">${o.expiresAt&&o.status==='draft'?`Confirmation due ${new Date(o.expiresAt).toLocaleDateString()}`:''}</div></div><div class="toolbar"><span class="pill ${o.status==='expired'||o.status==='cancelled'?'muted':o.status==='draft'?'warn':''}">${esc(o.status)}</span>${o.status==='draft'?`<button class="button secondary small" data-confirm="${esc(o._id)}">Confirm</button>`:''}${o.status==='ordered'?`<button class="button small" data-receive="${esc(o._id)}">Receive</button>`:''}</div></div>`).join(''):'<div class="empty">No purchase orders yet.</div>';document.querySelectorAll('[data-confirm]').forEach(b=>b.addEventListener('click',()=>changeOrder(b.dataset.confirm,{status:'ordered'})));document.querySelectorAll('[data-receive]').forEach(b=>b.addEventListener('click',()=>receiveOrder(b.dataset.receive)))}
@@ -211,10 +239,11 @@
     document.querySelector('#supplier-cancel').onclick=resetSupplier;
     document.querySelector('[data-page="suppliers"]').addEventListener('click',loadSuppliers);
     loadSuppliers();
+    let branchRecords=[];let editingBranch='';
     const shopSelect=document.querySelector('#shop-select');
     const shopDialog=document.querySelector('#shop-dialog');
     async function loadShops(preferred=''){
-      const {data}=await api('/shops');
+      const {data}=await api('/shops');branchRecords=data;
       shopSelect.innerHTML=data.map(shop=>`<option value="${esc(shop._id)}">${esc(shop.name)}</option>`).join('');
       const saved=preferred||localStorage.getItem('shoplite-shop')||'';
       if(data.some(shop=>shop._id===saved))shopSelect.value=saved;
@@ -222,13 +251,43 @@
       currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);
     }
     shopSelect.onchange=()=>{currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);basket=[];renderBasket();refresh()};
-    document.querySelector('#new-shop').onclick=()=>shopDialog.showModal();
+    function openBranchEditor(id=''){
+      editingBranch=id;const shop=branchRecords.find(b=>b._id===id);
+      document.querySelector('#shop-name').value=shop?.name||'';
+      document.querySelector('#shop-address').value=shop?.address||'';
+      document.querySelector('#shop-dialog-title').textContent=id?'Edit branch':'Add branch';
+      shopDialog.showModal();
+    }
+    document.querySelector('#new-shop').onclick=()=>openBranchEditor();
+    document.querySelector('#add-branch').onclick=()=>openBranchEditor();
+    function renderBranches(){
+      const container=document.querySelector('#branch-cards');
+      container.innerHTML=branchRecords.map(b=>'<article class="card branch-card"><div class="section-title"><h2>'+esc(b.name)+'</h2>'+(b._id===currentShop?'<span class="pill">Selected branch</span>':'')+'</div><div class="muted-text">'+esc(b.address||'—')+'</div><div class="toolbar"><button class="button" data-open-branch="'+esc(b._id)+'">Open branch</button><button class="button secondary" data-edit-branch="'+esc(b._id)+'">Edit</button></div></article>').join('');
+      container.querySelectorAll('[data-open-branch]').forEach(b=>b.onclick=()=>{
+        shopSelect.value=b.dataset.openBranch;shopSelect.dispatchEvent(new Event('change'));gotoPage('dashboard');
+      });
+      container.querySelectorAll('[data-edit-branch]').forEach(b=>b.onclick=()=>openBranchEditor(b.dataset.editBranch));
+    }
+    async function loadSalesHistory(){
+      const {data}=await api('/sales?limit=20');
+      document.querySelector('#sales-history').innerHTML=data.length?data.map(s=>
+        '<details class="history-entry"><summary><strong>'+esc(s.receiptNumber)+'</strong> · '+money(s.total)+'</summary><div class="muted-text">'+new Date(s.createdAt).toLocaleString(document.documentElement.lang)+'</div>'+(s.items||[]).map(i=>'<div class="list-item"><span>'+esc(i.name)+' × '+i.quantity+'</span><strong>'+money(i.lineTotal)+'</strong></div>').join('')+'</details>'
+      ).join(''):'<div class="empty">No sales recorded yet.</div>';
+    }
+    async function loadMovements(){
+      const {data}=await api('/stocks/movements?limit=30');
+      document.querySelector('#movement-history').innerHTML=data.length?data.map(m=>
+        '<div class="list-item"><div><strong>'+esc(m.product?.name||'—')+'</strong><div class="muted-text">'+esc(m.reason)+' · '+new Date(m.createdAt).toLocaleString(document.documentElement.lang)+'</div></div><span class="pill '+(m.delta<0?'warn':'')+'">'+(m.delta>0?'+':'')+m.delta+'</span></div>'
+      ).join(''):'<div class="empty">No stock movements yet.</div>';
+    }
     document.querySelector('#cancel-shop').onclick=()=>shopDialog.close();
     document.querySelector('#shop-form').onsubmit=async e=>{
       e.preventDefault();
       try{
-        const {data}=await api('/shops',{method:'POST',body:JSON.stringify({name:document.querySelector('#shop-name').value,code:'shop-'+Date.now(),address:document.querySelector('#shop-address').value})});
-        e.target.reset();shopDialog.close();await loadShops(data._id);basket=[];renderBasket();await refresh();toast('Shop added');
+        const payload={name:document.querySelector('#shop-name').value,address:document.querySelector('#shop-address').value};
+        if(!editingBranch)payload.code='shop-'+Date.now();
+        const {data}=await api(editingBranch?'/shops/'+editingBranch:'/shops',{method:editingBranch?'PATCH':'POST',body:JSON.stringify(payload)});
+        e.target.reset();shopDialog.close();await loadShops(data._id);basket=[];renderBasket();await refresh();toast('Branch saved');
       }catch(err){toast(err.message,true)}
     };
     (async()=>{try{await loadShops()}catch(e){toast(e.message,true)}await refresh()})();
