@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import PurchaseOrder from '../models/PurchaseOrder.js';
+import Supplier from '../models/Supplier.js';
 import ApiError from '../utils/ApiError.js';
 import { applyStockMovement, resolveShop, withTransaction } from '../services/stockService.js';
 
@@ -16,8 +17,11 @@ export async function listOrders(req, res) {
 }
 
 export async function createOrder(req, res) {
-  const { supplier, items, notes = '', shopId } = req.body;
-  if (!supplier?.trim() || !Array.isArray(items) || items.length === 0) throw new ApiError(400, 'Supplier and at least one item are required.');
+  const { supplier, supplierId, items, notes = '', shopId } = req.body;
+  const selectedSupplier = supplierId ? await Supplier.findOne({ _id: supplierId, isActive: true }) : null;
+  if (supplierId && !selectedSupplier) throw new ApiError(400, 'Supplier not found.');
+  const supplierName = selectedSupplier?.name || (typeof supplier === 'string' ? supplier.trim() : '');
+  if (!supplierName || !Array.isArray(items) || items.length === 0) throw new ApiError(400, 'Supplier and at least one item are required.');
   const normalized = new Map();
   for (const line of items) {
     const quantity = Number(line.quantity);
@@ -40,7 +44,7 @@ export async function createOrder(req, res) {
   const order = await PurchaseOrder.create({
     shop: shop._id, orderNumber: `PO-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-    supplier: supplier.trim(), items: orderItems, totalCost, notes
+    supplier: supplierName, supplierId: selectedSupplier?._id || null, items: orderItems, totalCost, notes
   });
   res.status(201).json({ success: true, data: order });
 }

@@ -12,6 +12,7 @@ const purchaseOrderSchema = new mongoose.Schema({
   shop: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true, index: true },
   orderNumber: { type: String, required: true, unique: true },
   supplier: { type: String, required: true, trim: true },
+  supplierId: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', default: null },
   status: { type: String, enum: ['draft', 'ordered', 'received', 'cancelled', 'expired'], default: 'draft' },
   expiresAt: { type: Date, default: null, index: true },
   items: { type: [orderItemSchema], required: true },

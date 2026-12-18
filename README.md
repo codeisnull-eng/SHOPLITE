@@ -9,6 +9,7 @@ Node.js and Express REST API for the ShopLite store management project. The Reac
 - Till checkout that checks stock, calculates totals, and reduces inventory.
 - Returns linked to a sale. `restock` returns the item to available stock; `writeOff` records the return without increasing stock.
 - Purchase orders with draft, ordered, received, cancelled, and expired states. Draft orders expire after three days unless marked ordered (supplier confirmation); receiving adds quantities to that shop's stock.
+- Supplier contact records that can be added, edited, archived, and linked to new purchase orders.
 - Cash-up records with expected cash and variance calculations.
 - Dashboard summary for today's sales and returns, low stock, pending orders, and recent sales.
 
@@ -24,6 +25,8 @@ Node.js and Express REST API for the ShopLite store management project. The Reac
 3. Set `MONGODB_URI` in `.env` to your local MongoDB or Atlas connection string and set `MONGODB_DB_NAME=shoplite` (the code defaults to `shoplite`). Keep the database username and password in the URI; never commit `.env`.
 4. Start the API with `npm run dev`.
 5. Check `http://localhost:4000/api/v1/health`.
+
+Run the lightweight checks with `npm test`. They check the interface's core pages and the JSON 404 response; they do not replace API/database workflow tests.
 
 The API listens on port `4000` by default. Set `CLIENT_ORIGIN` to the React development URL; multiple origins can be separated with commas.
 
@@ -52,6 +55,8 @@ The service serves the ShopLite browser interface at `/` and the API under `/api
 | GET | `/sales/:id` | Read a sale and its receipt details |
 | GET, POST | `/returns` | List returns or record a return |
 | GET, POST | `/orders` | List or create purchase orders |
+| GET, POST | `/suppliers` | List or create suppliers |
+| PATCH, DELETE | `/suppliers/:id` | Edit or archive a supplier |
 | PATCH | `/orders/:id/status` | Mark a draft order ordered or cancelled |
 | POST | `/orders/:id/receive` | Receive an ordered purchase order into stock |
 | GET, POST | `/cash-ups` | List cash-ups or close a business day |
@@ -146,6 +151,8 @@ Sales, restocked returns, and purchase-order receiving write stock movements wit
 ```
 
 New orders start as `draft` and expire after three days unless supplier confirmation is recorded by setting the status to `ordered`. Use `PATCH /orders/:id/status` with `{ "status": "ordered" }`, then call `POST /orders/:id/receive` when the delivery arrives. Expired drafts are marked `expired` when that shop's order list is requested.
+
+To link a registered supplier, send `supplierId` in place of the `supplier` name when creating an order. The order retains the supplier name at creation time.
 
 ### Close the cash-up
 
