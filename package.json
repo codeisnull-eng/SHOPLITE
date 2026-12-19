@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "REST API for the ShopLite store management app",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
@@ -14,6 +16,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "fflate": "^0.8.4",
     "mongoose": "^8.9.5"
   }
 }

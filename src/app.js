@@ -6,6 +6,7 @@ import cashUpRoutes from './routes/cashUpRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import productRoutes from './routes/productRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 import returnRoutes from './routes/returnRoutes.js';
 import saleRoutes from './routes/saleRoutes.js';
 import stockRoutes from './routes/stockRoutes.js';
@@ -20,6 +21,7 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:3000').sp
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
 app.get('/api/v1/health', (req, res) => res.json({ success: true, message: 'ShopLite API is running.' }));
+app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/sales', saleRoutes);
 app.use('/api/v1/returns', returnRoutes);

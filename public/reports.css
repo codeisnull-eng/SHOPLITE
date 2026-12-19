@@ -1,0 +1,31 @@
+[hidden]{display:none!important}
+.nav-badge{margin-inline-start:auto;background:#ffd88b;color:#513400;border-radius:20px;padding:2px 7px;font-size:11px;font-weight:700}
+.stock-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #e5bd67;background:#fff5df;color:#684600;border-radius:13px;padding:14px 17px;margin-bottom:16px}
+.stock-banner>div{display:flex;gap:12px;align-items:center}.stock-banner .button{background:#fff9ec;color:#684600}
+.stock-alerts{margin-bottom:16px}.alert-list{display:grid;gap:8px;max-height:360px;overflow:auto}
+.stock-alert-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.stock-alert-row small{display:block;color:var(--muted);margin-top:4px}
+.report-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.report-filters .field{min-width:0}.report-actions{flex-wrap:wrap}
+.report-results{display:grid;gap:16px;margin-top:16px}
+.report-results h2,#print-report-area h2{font-size:19px;margin:0 0 12px}
+.report-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.report-period-label{color:var(--muted);margin:0}
+.report-chart{width:100%;max-height:180px;color:var(--muted);margin:10px 0}
+.report-table-wrap{overflow:auto;max-height:440px}
+.report-table-wrap table{width:100%}
+#print-report-area{display:none}
+html[data-theme=dark] .stock-banner{background:#382d18;color:#ffe5af;border-color:#705b31}
+@media(max-width:900px){.report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.report-filters{grid-template-columns:1fr}.stock-alert-row{align-items:flex-start}.report-table-wrap{max-height:360px}}
+@media print{
+  body.report-print>*{display:none!important}
+  body.report-print>#print-report-area{display:block!important;color:#111;background:#fff;padding:10px}
+  body.report-print>#print-receipt-area{display:none!important}
+  #print-report-area .grid{display:block}
+  #print-report-area .card{border:0;box-shadow:none;padding:8px 0}
+  #print-report-area .report-table-wrap{max-height:none;overflow:visible}
+  #print-report-area table{font-size:10pt}
+  #print-report-area tr{break-inside:avoid}
+  #print-report-area h2{break-after:avoid}
+}

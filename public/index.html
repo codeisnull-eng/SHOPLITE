@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/mobile.css">
   <link rel="stylesheet" href="/experience.css">
   <link rel="stylesheet" href="/catalog.css">
+  <link rel="stylesheet" href="/reports.css">
 </head>
 <body>
   <div class="layout">
@@ -32,7 +33,8 @@
         <button data-page="products"><span class="icon">▤</span> Products</button>
         <button data-page="pos"><span class="icon">▣</span> Point of sale</button>
         <button data-page="returns"><span class="icon">↶</span> Returns</button>
-        <button data-page="inventory"><span class="icon">▥</span> Inventory</button>
+        <button data-page="inventory"><span class="icon">▥</span> Inventory <span id="stock-badge" class="nav-badge" hidden></span></button>
+        <button data-page="reports"><span class="icon">▤</span> Sales reports</button>
         <button data-page="orders"><span class="icon">▧</span> Purchase orders</button>
         <button data-page="suppliers"><span class="icon">♧</span> Suppliers</button>
         <div class="nav-heading">Resources</div>
@@ -55,6 +57,7 @@
             <article class="card"><div class="stat-label">Active products</div><div class="stat-value" id="product-count">—</div><div class="stat-foot">In the catalog</div></article>
             <article class="card"><div class="stat-label">Open purchase orders</div><div class="stat-value" id="pending-orders">—</div><div class="stat-foot">Draft or confirmed</div></article>
           </div>
+          <div id="dashboard-stock-alert" class="stock-banner" hidden><div><strong>Stock alert</strong><span id="dashboard-stock-count"></span></div><button class="button secondary" data-go="inventory">View inventory</button></div>
           <div class="quick-actions"><strong>Quick actions</strong><button class="button secondary" data-go="products">Manage products</button><button class="button secondary" data-go="inventory">View inventory</button><button class="button secondary" data-go="orders">Purchase orders</button></div>
           <div class="grid analytics-grid">
             <article class="card"><div class="section-title">Sales trend</div><div class="sub">Revenue over the last 7 days</div><div id="sales-trend" class="trend-chart" role="img" aria-label="Revenue over the last 7 days"></div></article>
@@ -89,6 +92,7 @@
                     <div class="field"><label for="p-barcode">Barcode (optional)</label><input class="input" id="p-barcode" placeholder="Scan or type barcode"></div><div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Generated automatically"></div>
                     <div class="field"><label for="p-category">Category</label><input class="input" id="p-category" placeholder="General"></div>
                     <div class="field"><label for="p-image">Product photo</label><select class="input" id="p-image"><option value="">Automatic</option><option value="milk">Milk 1 L</option><option value="coffee">Coffee 250 g</option><option value="bread">Bread loaf</option><option value="juice">Orange juice 1 L</option><option value="rice">Rice 1 kg</option><option value="apples">Apples 1 kg</option></select></div>
+                    <div class="field"><label for="p-reorder">Reorder level</label><input class="input" id="p-reorder" type="number" min="0" step="1" value="5" required></div>
                     <div class="field"><label for="p-cost">Cost</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
                   </div>
                 </details>
@@ -125,12 +129,28 @@
           </div>
           <article class="card stack history-card"><div class="section-title">Recent sales</div><div id="sales-history" class="list"></div></article>
         </section>
+        <section class="page" id="page-reports">
+          <div class="page-head"><div><h1>Sales reports</h1><div class="sub">Review sales and refunds by date and branch.</div></div></div>
+          <article class="card stack">
+            <form id="report-filters" class="report-filters">
+              <div class="field"><label for="report-period">Period</label><select class="input" id="report-period"><option value="today">Today</option><option value="week" selected>Last 7 days</option><option value="month">Last 30 days</option><option value="custom">Custom dates</option></select></div>
+              <div class="field"><label for="report-from">From</label><input class="input" type="date" id="report-from" required></div>
+              <div class="field"><label for="report-to">To</label><input class="input" type="date" id="report-to" required></div>
+              <div class="field"><label for="report-scope">Branch scope</label><select class="input" id="report-scope"><option value="all">All branches</option><option value="current">Selected branch</option></select></div>
+              <button class="button" type="submit">Apply filters</button>
+            </form>
+            <div class="toolbar report-actions"><button class="button secondary" id="export-excel" disabled>Download Excel</button><button class="button secondary" id="export-pdf" disabled>Print / PDF</button></div>
+            <div id="report-status" class="muted-text" aria-live="polite"></div>
+          </article>
+          <div id="report-results" class="report-results" hidden></div>
+        </section>
         <section class="page" id="page-returns">
           <div class="page-head"><div><h1>Returns</h1><div class="sub">Record a return against an existing receipt.</div></div></div>
           <div class="grid two"><article class="card"><div class="section-title">Record a return</div><form id="return-form" class="stack"><div class="field"><label for="r-sale">Sale receipt</label><select class="input" id="r-sale" required></select></div><div class="field"><label for="r-product">Item</label><select class="input" id="r-product" required></select></div><div class="form-row"><div class="field"><label for="r-qty">Quantity</label><input class="input" id="r-qty" type="number" min="1" value="1" required></div><div class="field"><label for="r-disposition">Stock outcome</label><select class="input" id="r-disposition"><option value="restock">Return to stock</option><option value="writeOff">Write off</option></select></div></div><div class="field"><label for="r-reason">Reason</label><input class="input" id="r-reason" placeholder="Optional"></div><button class="button" type="submit">Record return</button></form></article><article class="card"><div class="section-title">Recent returns</div><div id="returns-list" class="list"></div></article></div>
         </section>
         <section class="page" id="page-inventory">
           <div class="page-head"><div><h1>Inventory</h1><div class="sub">Review available quantities and record counted stock with a reason.</div></div><button class="button secondary" data-refresh>↻ Refresh</button></div>
+          <article class="card stack stock-alerts"><div class="section-title">Stock alerts <span class="pill warn" id="stock-alert-count">0</span></div><div class="sub">Products at or below their reorder level in this branch.</div><div id="stock-alert-list" class="alert-list"></div></article>
           <article class="card stack inventory-check"><div class="section-title">Stock reconciliation</div><div class="sub">Compare current balances with recorded stock movements for this branch.</div><button class="button secondary" id="check-stock" type="button">Check balances</button><div id="stock-check-result" aria-live="polite"></div></article>
           <article class="card stack"><form id="adjust-form" class="form-row"><div class="field"><label for="adj-product">Product</label><select class="input" id="adj-product" required></select></div><div class="field"><label for="adj-qty">Counted quantity</label><input class="input" id="adj-qty" type="number" min="0" step="1" required></div><div class="field"><label for="adj-reason">Reason</label><input class="input" id="adj-reason" required placeholder="Physical count, damaged stock…"></div><button class="button" type="submit">Save adjustment</button></form><div class="inventory-filters"><input class="input" id="inventory-search" placeholder="Search inventory"><label class="inventory-filter-label"><input type="checkbox" id="low-only"> Low stock only</label></div><div class="table-wrap inventory-table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Status</th></tr></thead><tbody id="inventory-table"></tbody></table></div><div id="inventory-cards" class="inventory-cards"></div></article>
           <article class="card stack history-card"><div class="section-title">Stock movements</div><div id="movement-history" class="list"></div></article>
@@ -180,6 +200,7 @@
     <div class="receipt-actions"><button class="button" id="print-receipt" type="button">Print receipt</button><button class="button secondary" id="close-receipt" type="button">Close</button></div>
   </dialog>
   <section id="print-receipt-area"></section>
+  <section id="print-report-area"></section>
   <div id="menu-backdrop" hidden></div>
   <nav class="quick-nav" aria-label="Quick navigation">
     <button data-go="dashboard"><span aria-hidden="true">▦</span>Dashboard</button>
@@ -194,13 +215,14 @@
     <button class="button" id="install-close" type="button">OK</button>
   </dialog>
   <script src="/appearance.js"></script>
+  <script src="/reports.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function toast(message,error=false){const el=document.querySelector('#toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200)}
     async function api(path,options={}){
-      const scoped=currentShop&&!path.startsWith('/shops')&&!path.startsWith('/suppliers');
+      const scoped=currentShop&&!path.startsWith('/shops')&&!path.startsWith('/suppliers')&&!path.startsWith('/reports');
       if(scoped){
         path+=(path.includes('?')?'&':'?')+'shopId='+encodeURIComponent(currentShop);
         if(options.body&&typeof options.body==='string'){
@@ -212,10 +234,10 @@
       if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
     }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
-    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
+    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
-    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
-    async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
+    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
+    async function loadProducts(){const result=await api('/products');products=result.data||[];renderStockAlerts(products);const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     const photoKeys=['milk','coffee','bread','juice','rice','apples'];
     function productPhoto(p){
@@ -283,7 +305,7 @@
       document.querySelector('#starting-stock-field').classList.toggle('hidden',!!p);
       document.querySelector('#p-stock').required=!p;
       if(p){
-        for(const [field,value] of Object.entries({'p-name':p.name,'p-price':p.price,'p-stock':0,'p-barcode':p.barcode||'','p-sku':p.sku,'p-category':p.category,'p-cost':p.cost||0,'p-image':p.imageKey||''}))
+        for(const [field,value] of Object.entries({'p-name':p.name,'p-price':p.price,'p-stock':0,'p-barcode':p.barcode||'','p-sku':p.sku,'p-category':p.category,'p-cost':p.cost||0,'p-image':p.imageKey||'','p-reorder':p.reorderLevel??5}))
           document.getElementById(field).value=value;
       }
       document.querySelector('#product-error').classList.add('hidden');
@@ -296,7 +318,7 @@
       const error=document.querySelector('#product-error');error.classList.add('hidden');
       const button=e.target.querySelector('[type=submit]');button.disabled=true;
       try{
-        const payload={name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),imageKey:val('#p-image')||null};
+        const payload={name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),imageKey:val('#p-image')||null,reorderLevel:Number(val('#p-reorder'))};
         if(!editingProduct)payload.stock=Number(val('#p-stock'));
         await api(editingProduct?'/products/'+editingProduct:'/products',{method:editingProduct?'PATCH':'POST',body:JSON.stringify(payload)});
         const wasEditing=!!editingProduct;

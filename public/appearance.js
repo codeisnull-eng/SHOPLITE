@@ -1,5 +1,15 @@
 (() => {
   const ar = {
+    'Reorder level':'حد إعادة الطلب','Report ready':'التقرير جاهز','Loading report…':'جارٍ تحميل التقرير…',
+    'Apply filters to update the report.':'طبّق الفلاتر لتحديث التقرير.',
+
+    'Sales reports':'تقارير المبيعات','Review sales and refunds by date and branch.':'راجع المبيعات والمرتجعات حسب التاريخ والفرع.',
+    'Period':'الفترة','Today':'اليوم','Last 7 days':'آخر ٧ أيام','Last 30 days':'آخر ٣٠ يومًا','Custom dates':'تاريخ مخصص',
+    'From':'من','To':'إلى','Branch scope':'نطاق الفروع','All branches':'كل الفروع','Selected branch':'الفرع المختار',
+    'Apply filters':'تطبيق الفلاتر','Download Excel':'تنزيل إكسل','Print / PDF':'طباعة / PDF',
+    'Stock alert':'تنبيه المخزون','Stock alerts':'تنبيهات المخزون',
+    'Products at or below their reorder level in this branch.':'منتجات وصلت إلى حد إعادة الطلب أو أقل في هذا الفرع.',
+
     'View basket':'عرض السلة','Add to basket':'إضافة للسلة','Product photo':'صورة المنتج',
     'Automatic':'تلقائي','Photo credits':'مصادر الصور','Search products':'البحث عن المنتجات',
     'Product categories':'فئات المنتجات','Added to basket':'تمت الإضافة للسلة',
