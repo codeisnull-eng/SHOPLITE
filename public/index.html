@@ -17,6 +17,7 @@
   </style>
   <link rel="stylesheet" href="/appearance.css">
   <link rel="stylesheet" href="/mobile.css">
+  <link rel="stylesheet" href="/experience.css">
 </head>
 <body>
   <div class="layout">
@@ -52,6 +53,11 @@
             <article class="card"><div class="stat-label">Revenue today</div><div class="stat-value" id="revenue">—</div><div class="stat-foot">Before returns</div></article>
             <article class="card"><div class="stat-label">Active products</div><div class="stat-value" id="product-count">—</div><div class="stat-foot">In the catalog</div></article>
             <article class="card"><div class="stat-label">Open purchase orders</div><div class="stat-value" id="pending-orders">—</div><div class="stat-foot">Draft or confirmed</div></article>
+          </div>
+          <div class="quick-actions"><strong>Quick actions</strong><button class="button secondary" data-go="products">Manage products</button><button class="button secondary" data-go="inventory">View inventory</button><button class="button secondary" data-go="orders">Purchase orders</button></div>
+          <div class="grid analytics-grid">
+            <article class="card"><div class="section-title">Sales trend</div><div class="sub">Revenue over the last 7 days</div><div id="sales-trend" class="trend-chart" role="img" aria-label="Revenue over the last 7 days"></div></article>
+            <article class="card"><div class="section-title">Branch comparison</div><div class="sub">Revenue today by branch</div><div id="branch-comparison" class="comparison-list"></div></article>
           </div>
           <div class="grid two">
             <article class="card"><div class="section-title">Recent sales <button class="button secondary small" data-go="pos">New sale</button></div><div id="recent-sales" class="list"></div></article>
@@ -94,8 +100,23 @@
         <section class="page" id="page-pos">
           <div class="page-head"><div><h1>Point of sale</h1><div class="sub">Build a basket and complete a checkout.</div></div></div>
           <div class="grid two">
-            <article class="card"><div class="section-title">Add items</div><div class="field"><label for="pos-search">Find by name or barcode</label><input class="input" id="pos-search" placeholder="Scan barcode or type product name"></div><div class="field" style="margin-top:12px"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div><div class="form-row" style="margin-top:12px"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div></article>
-            <article class="card"><div class="section-title">Basket</div><div id="basket" class="list"></div><div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div><div class="form-row"><div class="field"><label for="payment">Payment method</label><select class="input" id="payment"><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></div><button id="checkout" class="button">Complete sale</button></div></article>
+            <article class="card pos-catalog">
+              <div class="section-title">Add items</div>
+              <div class="field"><label for="pos-search">Find by name or barcode</label><input class="input" id="pos-search" placeholder="Scan barcode or type product name"></div>
+              <div class="pick-heading">Quick picks</div>
+              <div id="pos-picks" class="pos-picks"></div>
+              <div class="pos-manual">
+                <div class="field"><label for="pos-product">Product</label><select id="pos-product" class="input"></select></div>
+                <div class="form-row"><div class="field"><label for="pos-qty">Quantity</label><input class="input" id="pos-qty" type="number" min="1" step="1" value="1"></div><button id="add-to-basket" class="button">Add to basket</button></div>
+              </div>
+            </article>
+            <article class="card pos-basket">
+              <div class="section-title">Basket <span id="basket-count" class="pill">0</span></div>
+              <div id="basket" class="list"></div>
+              <div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div>
+              <div class="field"><label for="payment">Payment method</label><select class="input" id="payment"><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></div>
+              <button id="checkout" class="button checkout-button">Complete sale</button>
+            </article>
           </div>
           <article class="card stack history-card"><div class="section-title">Recent sales</div><div id="sales-history" class="list"></div></article>
         </section>
@@ -148,6 +169,11 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <dialog id="receipt-dialog" class="product-dialog receipt-dialog">
+    <div id="receipt-content"></div>
+    <div class="receipt-actions"><button class="button" id="print-receipt" type="button">Print receipt</button><button class="button secondary" id="close-receipt" type="button">Close</button></div>
+  </dialog>
+  <section id="print-receipt-area"></section>
   <div id="menu-backdrop" hidden></div>
   <nav class="quick-nav" aria-label="Quick navigation">
     <button data-go="dashboard"><span aria-hidden="true">▦</span>Dashboard</button>
@@ -184,7 +210,7 @@
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
     async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
-    async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
+    async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     function renderProducts(){const q=document.querySelector('#product-search').value.trim().toLowerCase();const list=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));document.querySelector('#products-table').innerHTML=list.length?list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}<div class="muted-text">${esc(p.barcode||'')}</div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><span class="pill ${p.stock<=p.reorderLevel?'warn':''}">${p.stock}</span></td><td><button class="button secondary small" data-adjust="${esc(p._id)}">Adjust</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No products match.</td></tr>';document.querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',async()=>{await gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust}))}
     document.querySelector('#product-search').addEventListener('input',renderProducts);
     const productDialog=document.querySelector('#product-dialog');
@@ -226,7 +252,7 @@
       const q=document.querySelector('#pos-search').value.trim().toLowerCase();
       const select=document.querySelector('#pos-product');
       const matches=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));
-      select.innerHTML=matches.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)} · ${p.stock} in stock</option>`).join('')||'<option value="">No matching products</option>';
+      renderQuickPicks();select.innerHTML=matches.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)} · ${p.stock} in stock</option>`).join('')||'<option value="">No matching products</option>';
     }
     document.querySelector('#pos-search').addEventListener('input',filterPosProducts);
     document.querySelector('#pos-search').addEventListener('keydown',e=>{
@@ -238,9 +264,74 @@
       if(exact)select.value=exact._id;
       if(exact||select.options.length===1&&select.value)document.querySelector('#add-to-basket').click();
     });
-    function renderBasket(){document.querySelector('#basket').innerHTML=basket.length?basket.map((line,i)=>`<div class="list-item"><div><strong>${esc(line.name)}</strong><div class="muted-text">${line.quantity} × ${money(line.unitPrice)}</div></div><strong>${money(line.quantity*line.unitPrice)}</strong><button class="remove" data-remove="${i}" aria-label="Remove">×</button></div>`).join(''):'<div class="empty">Your basket is empty.</div>';document.querySelector('#basket-total').textContent=money(basket.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0));document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()}))}
-    document.querySelector('#add-to-basket').addEventListener('click',()=>{const product=products.find(p=>p._id===document.querySelector('#pos-product').value);const quantity=Number(document.querySelector('#pos-qty').value);if(!product||!Number.isInteger(quantity)||quantity<1)return toast('Choose a product and valid quantity.',true);if(product.stock<quantity)return toast(`Only ${product.stock} units available.`,true);const line=basket.find(item=>item.productId===product._id);if(line)line.quantity+=quantity;else basket.push({productId:product._id,name:product.name,unitPrice:product.price,quantity});renderBasket()});
-    document.querySelector('#checkout').addEventListener('click',async()=>{if(!basket.length)return toast('Add items to the basket first.',true);try{const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});basket=[];renderBasket();toast(`Sale complete · ${result.data.receiptNumber}`);await loadProducts();await loadSalesHistory()}catch(e){toast(e.message,true)}});
+    let lastAnalytics=null;
+    document.querySelector('#language-toggle').addEventListener('click',()=>setTimeout(()=>{if(lastAnalytics)renderAnalytics(lastAnalytics)},0));
+    function renderAnalytics(analytics){
+      lastAnalytics=analytics;
+      const daily=analytics?.daily||[], branches=analytics?.branches||[];
+      const max=Math.max(1,...daily.map(d=>d.revenue));
+      const formatDay=day=>new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
+      document.querySelector('#sales-trend').innerHTML=daily.map(d=>
+        '<div class="trend-column" title="'+esc(d.day+' · '+money(d.revenue))+'"><span class="trend-value">'+esc(money(d.revenue))+'</span><div class="trend-track"><i style="height:'+Math.max(d.revenue?3:0,d.revenue/max*100)+'%"></i></div><span>'+esc(formatDay(d.day))+'</span></div>'
+      ).join('');
+      const branchMax=Math.max(1,...branches.map(b=>b.revenue));
+      document.querySelector('#branch-comparison').innerHTML=branches.map(b=>
+        '<div class="comparison-row"><div><strong>'+esc(b.name)+'</strong><span>'+esc(money(b.revenue))+'</span></div><div class="comparison-track"><i style="width:'+Math.min(100,b.revenue/branchMax*100)+'%"></i></div><small>'+b.count+' <span>transactions</span></small></div>'
+      ).join('')||'<div class="empty">No branches yet.</div>';
+    }
+    function renderQuickPicks(){
+      const container=document.querySelector('#pos-picks');
+      const query=document.querySelector('#pos-search').value.trim().toLowerCase();
+      const matches=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(query))).slice(0,8);
+      container.innerHTML=matches.map(p=>
+        '<button type="button" class="pick-card" data-pick="'+esc(p._id)+'" '+(p.stock<1?'disabled':'')+'><strong>'+esc(p.name)+'</strong><span>'+esc(money(p.price))+'</span><small>'+p.stock+' <span>in stock</span></small></button>'
+      ).join('')||'<div class="empty">No matching products</div>';
+      container.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>addBasketProduct(b.dataset.pick,1));
+    }
+    function renderBasket(){
+      document.querySelector('#basket').innerHTML=basket.length?basket.map((line,i)=>
+        '<div class="basket-line"><div><strong>'+esc(line.name)+'</strong><div class="muted-text">'+esc(money(line.unitPrice))+'</div></div><div class="quantity-stepper"><button data-step="-1" data-index="'+i+'" aria-label="Decrease quantity">−</button><span>'+line.quantity+'</span><button data-step="1" data-index="'+i+'" aria-label="Increase quantity">+</button></div><strong>'+esc(money(line.quantity*line.unitPrice))+'</strong><button class="remove" data-remove="'+i+'" aria-label="Remove">×</button></div>'
+      ).join(''):'<div class="empty">Your basket is empty.</div>';
+      document.querySelector('#basket-total').textContent=money(basket.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0));
+      document.querySelector('#basket-count').textContent=basket.reduce((sum,line)=>sum+line.quantity,0);
+      document.querySelector('#checkout').disabled=!basket.length;
+      document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()});
+      document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+        const index=Number(b.dataset.index), delta=Number(b.dataset.step);
+        if(delta>0)return addBasketProduct(basket[index].productId,1);
+        if(--basket[index].quantity<1)basket.splice(index,1);
+        renderBasket();
+      });
+    }
+    function addBasketProduct(id,quantity){
+      const product=products.find(p=>p._id===id);
+      if(!product||!Number.isInteger(quantity)||quantity<1)return toast('Choose a product and valid quantity.',true);
+      const line=basket.find(item=>item.productId===product._id);
+      if((line?.quantity||0)+quantity>product.stock)return toast('Not enough stock for this quantity.',true);
+      if(line)line.quantity+=quantity;
+      else basket.push({productId:product._id,name:product.name,unitPrice:product.price,quantity});
+      renderBasket();
+    }
+    document.querySelector('#add-to-basket').onclick=()=>addBasketProduct(document.querySelector('#pos-product').value,Number(document.querySelector('#pos-qty').value));
+    function showReceipt(sale){
+      const content='<div class="receipt-brand">ShopLite</div><h2>Sale receipt</h2><div class="muted-text">'+esc(sale.receiptNumber)+' · '+esc(new Date(sale.createdAt).toLocaleString(document.documentElement.lang))+'</div>'+
+        (sale.items||[]).map(i=>'<div class="list-item"><span>'+esc(i.name)+' × '+i.quantity+'</span><strong>'+esc(money(i.lineTotal))+'</strong></div>').join('')+
+        '<div class="total-line"><span>Total</span><span>'+esc(money(sale.total))+'</span></div><div class="muted-text">'+esc(sale.paymentMethod)+'</div>';
+      document.querySelector('#receipt-content').innerHTML=content;
+      document.querySelector('#print-receipt-area').innerHTML=content;
+      document.querySelector('#receipt-dialog').showModal();
+    }
+    document.querySelector('#close-receipt').onclick=()=>document.querySelector('#receipt-dialog').close();
+    document.querySelector('#print-receipt').onclick=()=>window.print();
+    document.querySelector('#checkout').onclick=async()=>{
+      if(!basket.length)return;
+      const button=document.querySelector('#checkout');button.disabled=true;
+      try{
+        const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});
+        basket=[];renderBasket();showReceipt(result.data);
+        await Promise.allSettled([loadProducts(),loadSalesHistory()]);
+      }catch(e){toast(e.message,true)}finally{button.disabled=!basket.length}
+    };
     async function loadInventory(){const {data}=await api('/stocks');document.querySelector('#inventory-table').innerHTML=data.length?data.map(row=>`<tr><td><strong>${esc(row.product?.name||'Unknown product')}</strong></td><td>${esc(row.product?.sku||'')}</td><td>${row.quantity}</td><td>${row.product?.reorderLevel??'—'}</td><td>${row.isLowStock?'<span class="pill warn">Low stock</span>':'<span class="pill">In stock</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No inventory balances yet.</td></tr>'}
     document.querySelector('#adjust-form').addEventListener('submit',async e=>{e.preventDefault();try{await api('/stocks/adjustments',{method:'POST',body:JSON.stringify({productId:document.querySelector('#adj-product').value,countedQuantity:Number(document.querySelector('#adj-qty').value),reason:document.querySelector('#adj-reason').value})});e.target.reset();toast('Stock adjustment saved');await loadProducts();await loadInventory()}catch(err){toast(err.message,true)}});
     async function loadOrders(){const {data}=await api('/orders');document.querySelector('#orders-list').innerHTML=data.length?data.map(o=>`<div class="list-item"><div><strong>${esc(o.orderNumber)}</strong><div class="muted-text">${esc(o.supplier)} · ${o.items?.length||0} item(s) · ${money(o.totalCost)}</div><div class="muted-text">${o.expiresAt&&o.status==='draft'?`Confirmation due ${new Date(o.expiresAt).toLocaleDateString()}`:''}</div></div><div class="toolbar"><span class="pill ${o.status==='expired'||o.status==='cancelled'?'muted':o.status==='draft'?'warn':''}">${esc(o.status)}</span>${o.status==='draft'?`<button class="button secondary small" data-confirm="${esc(o._id)}">Confirm</button>`:''}${o.status==='ordered'?`<button class="button small" data-receive="${esc(o._id)}">Receive</button>`:''}</div></div>`).join(''):'<div class="empty">No purchase orders yet.</div>';document.querySelectorAll('[data-confirm]').forEach(b=>b.addEventListener('click',()=>changeOrder(b.dataset.confirm,{status:'ordered'})));document.querySelectorAll('[data-receive]').forEach(b=>b.addEventListener('click',()=>receiveOrder(b.dataset.receive)))}
@@ -292,7 +383,7 @@
       else if(data.some(shop=>shop.isDefault))shopSelect.value=data.find(shop=>shop.isDefault)._id;
       currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);
     }
-    shopSelect.onchange=()=>{currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);basket=[];renderBasket();refresh()};
+    shopSelect.onchange=()=>{if(basket.length&&!confirm(document.documentElement.lang==='ar'?'تغيير الفرع سيمسح السلة. هل تريد المتابعة؟':'Changing branches will clear the basket. Continue?')){shopSelect.value=currentShop;return}currentShop=shopSelect.value;localStorage.setItem('shoplite-shop',currentShop);basket=[];renderBasket();refresh()};
     function openBranchEditor(id=''){
       editingBranch=id;const shop=branchRecords.find(b=>b._id===id);
       document.querySelector('#shop-name').value=shop?.name||'';
@@ -312,9 +403,11 @@
     }
     async function loadSalesHistory(){
       const {data}=await api('/sales?limit=20');
-      document.querySelector('#sales-history').innerHTML=data.length?data.map(s=>
-        '<details class="history-entry"><summary><strong>'+esc(s.receiptNumber)+'</strong> · '+money(s.total)+'</summary><div class="muted-text">'+new Date(s.createdAt).toLocaleString(document.documentElement.lang)+'</div>'+(s.items||[]).map(i=>'<div class="list-item"><span>'+esc(i.name)+' × '+i.quantity+'</span><strong>'+money(i.lineTotal)+'</strong></div>').join('')+'</details>'
+      const container=document.querySelector('#sales-history');
+      container.innerHTML=data.length?data.map((s,i)=>
+        '<div class="list-item"><div><strong>'+esc(s.receiptNumber)+'</strong><div class="muted-text">'+esc(new Date(s.createdAt).toLocaleString(document.documentElement.lang))+'</div></div><strong>'+esc(money(s.total))+'</strong><button class="button secondary small" data-receipt="'+i+'">View receipt</button></div>'
       ).join(''):'<div class="empty">No sales recorded yet.</div>';
+      container.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=()=>showReceipt(data[Number(b.dataset.receipt)]));
     }
     async function loadMovements(){
       const {data}=await api('/stocks/movements?limit=30');

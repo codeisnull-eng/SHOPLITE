@@ -1,5 +1,14 @@
 (() => {
   const ar = {
+    'Quick actions':'إجراءات سريعة','Manage products':'إدارة المنتجات','View inventory':'عرض المخزون',
+    'Quick picks':'اختيار سريع','cash':'نقدي','card':'بطاقة','other':'أخرى',
+
+    'Sales trend':'اتجاه المبيعات','Revenue over the last 7 days':'الإيرادات خلال آخر ٧ أيام',
+    'Branch comparison':'مقارنة الفروع','Revenue today by branch':'إيرادات اليوم حسب الفرع',
+    'transactions':'عملية بيع','No branches yet.':'لا توجد فروع بعد.','Not enough stock for this quantity.':'الكمية المطلوبة غير متوفرة.',
+    'View receipt':'عرض الفاتورة','Print receipt':'طباعة الفاتورة','Close':'إغلاق','Sale receipt':'فاتورة البيع',
+    'Decrease quantity':'تقليل الكمية','Increase quantity':'زيادة الكمية',
+
     'Install app':'تثبيت التطبيق','More':'المزيد','Quick navigation':'التنقل السريع',
     'Internet connection required':'يلزم الاتصال بالإنترنت','OK':'موافق','Main navigation':'القائمة الرئيسية',
     'Dashboard':'لوحة التحكم','Branches':'الفروع','Products':'المنتجات','Point of sale':'نقطة البيع',
