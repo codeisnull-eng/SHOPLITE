@@ -1,6 +1,6 @@
-const CACHE = 'shoplite-shell-v2';
+const CACHE = 'shoplite-shell-v3';
 const ASSETS = [
-  '/offline.html', '/experience.css', '/appearance.css', '/appearance.js', '/mobile.css', '/pwa.js',
+  '/offline.html', '/catalog.css', '/product-art.svg', '/experience.css', '/appearance.css', '/appearance.js', '/mobile.css', '/pwa.js',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
 ];

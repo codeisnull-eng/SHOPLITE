@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/appearance.css">
   <link rel="stylesheet" href="/mobile.css">
   <link rel="stylesheet" href="/experience.css">
+  <link rel="stylesheet" href="/catalog.css">
 </head>
 <body>
   <div class="layout">
@@ -75,13 +76,13 @@
             <div class="sub">Add a name, price and quantity. Product codes are generated automatically.</div>
             <dialog id="product-dialog" class="product-dialog">
               <form id="product-form" class="stack">
-                <div class="section-title">Add a product<button class="button secondary small" type="button" id="close-product">✕</button></div>
+                <div class="section-title"><span id="product-dialog-title">Add a product</span><button class="button secondary small" type="button" id="close-product">✕</button></div>
                 <div class="sub">Enter a name, price and quantity. A product code is generated automatically.</div>
                 <div class="field"><label for="p-name">Product name</label><input class="input" id="p-name" required placeholder="e.g. Milk 1 L"></div>
 
                 <div class="form-row">
                   <div class="field"><label for="p-price">Selling price</label><input class="input" id="p-price" type="number" min="0" step="0.01" required></div>
-                  <div class="field"><label for="p-stock">Starting quantity</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
+                  <div class="field" id="starting-stock-field"><label for="p-stock">Starting quantity</label><input class="input" id="p-stock" type="number" min="0" step="1" value="0" required></div>
                 </div>
                 <details><summary>More details</summary>
                   <div class="stack" style="margin-top:12px">
@@ -94,7 +95,8 @@
                 <button class="button" type="submit">Save product</button>
               </form>
             </dialog>
-            <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="products-table"></tbody></table></div>
+            <div class="catalog-filters"><div class="field"><label for="category-filter">Category</label><select id="category-filter" class="input"><option value="">All categories</option></select></div><span id="catalog-count" class="muted-text"></span></div>
+            <div id="product-cards" class="catalog-grid"></div>
           </article>
         </section>
         <section class="page" id="page-pos">
@@ -126,7 +128,8 @@
         </section>
         <section class="page" id="page-inventory">
           <div class="page-head"><div><h1>Inventory</h1><div class="sub">Review available quantities and record counted stock with a reason.</div></div><button class="button secondary" data-refresh>↻ Refresh</button></div>
-          <article class="card stack"><form id="adjust-form" class="form-row"><div class="field"><label for="adj-product">Product</label><select class="input" id="adj-product" required></select></div><div class="field"><label for="adj-qty">Counted quantity</label><input class="input" id="adj-qty" type="number" min="0" step="1" required></div><div class="field"><label for="adj-reason">Reason</label><input class="input" id="adj-reason" required placeholder="Physical count, damaged stock…"></div><button class="button" type="submit">Save adjustment</button></form><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Status</th></tr></thead><tbody id="inventory-table"></tbody></table></div></article>
+          <article class="card stack inventory-check"><div class="section-title">Stock reconciliation</div><div class="sub">Compare current balances with recorded stock movements for this branch.</div><button class="button secondary" id="check-stock" type="button">Check balances</button><div id="stock-check-result" aria-live="polite"></div></article>
+          <article class="card stack"><form id="adjust-form" class="form-row"><div class="field"><label for="adj-product">Product</label><select class="input" id="adj-product" required></select></div><div class="field"><label for="adj-qty">Counted quantity</label><input class="input" id="adj-qty" type="number" min="0" step="1" required></div><div class="field"><label for="adj-reason">Reason</label><input class="input" id="adj-reason" required placeholder="Physical count, damaged stock…"></div><button class="button" type="submit">Save adjustment</button></form><div class="inventory-filters"><input class="input" id="inventory-search" placeholder="Search inventory"><label class="inventory-filter-label"><input type="checkbox" id="low-only"> Low stock only</label></div><div class="table-wrap inventory-table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Status</th></tr></thead><tbody id="inventory-table"></tbody></table></div><div id="inventory-cards" class="inventory-cards"></div></article>
           <article class="card stack history-card"><div class="section-title">Stock movements</div><div id="movement-history" class="list"></div></article>
         </section>
         <section class="page" id="page-orders">
@@ -211,18 +214,64 @@
     async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
-    function renderProducts(){const q=document.querySelector('#product-search').value.trim().toLowerCase();const list=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)));document.querySelector('#products-table').innerHTML=list.length?list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}<div class="muted-text">${esc(p.barcode||'')}</div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><span class="pill ${p.stock<=p.reorderLevel?'warn':''}">${p.stock}</span></td><td><button class="button secondary small" data-adjust="${esc(p._id)}">Adjust</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No products match.</td></tr>';document.querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',async()=>{await gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust}))}
+    function productArt(category){
+      const key=String(category||'').toLowerCase();
+      if(/dairy|ألبان|حليب/.test(key))return 'dairy';
+      if(/bakery|خبز|مخبوز/.test(key))return 'bakery';
+      if(/drink|beverage|مشروب|عصير/.test(key))return 'drinks';
+      if(/produce|fruit|vegetable|خضار|فواكه/.test(key))return 'produce';
+      if(/pantry|grocery|أغذية|غذائية/.test(key))return 'pantry';
+      return 'general';
+    }
+    function renderProducts(){
+      const q=document.querySelector('#product-search').value.trim().toLowerCase();
+      const filter=document.querySelector('#category-filter');
+      const selected=filter.value;
+      const categories=[...new Set(products.map(p=>p.category||'General'))].sort();
+      filter.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+      filter.value=categories.includes(selected)?selected:'';
+      const list=products.filter(p=>(!filter.value||(p.category||'General')===filter.value)&&[p.name,p.sku,p.barcode,p.category].some(v=>String(v||'').toLowerCase().includes(q)));
+      document.querySelector('#catalog-count').textContent=list.length+' / '+products.length;
+      const grid=document.querySelector('#product-cards');
+      grid.innerHTML=list.map(p=>
+        '<article class="catalog-card"><svg class="catalog-art" viewBox="0 0 160 110" aria-hidden="true"><use href="/product-art.svg#'+productArt(p.category)+'"></use></svg>'+
+        '<div class="catalog-info"><span class="catalog-category">'+esc(p.category||'General')+'</span><strong>'+esc(p.name)+'</strong>'+
+        '<div class="catalog-price"><b>'+esc(money(p.price))+'</b><span class="pill '+(p.stock<=p.reorderLevel?'warn':'')+'">'+p.stock+' <span>in stock</span></span></div>'+
+        '<div class="catalog-actions"><button class="button secondary small" data-edit-product="'+esc(p._id)+'">Edit</button><button class="button secondary small" data-adjust="'+esc(p._id)+'">View stock</button></div></div></article>'
+      ).join('')||'<div class="empty">No products match.</div>';
+      grid.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=async()=>{await gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust;document.querySelector('#adj-qty').focus()});
+      grid.querySelectorAll('[data-edit-product]').forEach(b=>b.onclick=()=>openProductEditor(b.dataset.editProduct));
+    }
+    document.querySelector('#category-filter').addEventListener('change',renderProducts);
     document.querySelector('#product-search').addEventListener('input',renderProducts);
     const productDialog=document.querySelector('#product-dialog');
-    document.querySelector('#open-product').onclick=()=>{document.querySelector('#product-error').classList.add('hidden');productDialog.showModal();document.querySelector('#p-name').focus()};
+    let editingProduct=null;
+    function openProductEditor(id=null){
+      const form=document.querySelector('#product-form');
+      form.reset();editingProduct=id;
+      const p=products.find(item=>item._id===id);
+      document.querySelector('#product-dialog-title').textContent=p?'Edit product':'Add a product';
+      document.querySelector('#starting-stock-field').classList.toggle('hidden',!!p);
+      document.querySelector('#p-stock').required=!p;
+      if(p){
+        for(const [field,value] of Object.entries({'p-name':p.name,'p-price':p.price,'p-stock':0,'p-barcode':p.barcode||'','p-sku':p.sku,'p-category':p.category,'p-cost':p.cost||0}))
+          document.getElementById(field).value=value;
+      }
+      document.querySelector('#product-error').classList.add('hidden');
+      productDialog.showModal();document.querySelector('#p-name').focus();
+    }
+    document.querySelector('#open-product').onclick=()=>openProductEditor();
     document.querySelector('#close-product').onclick=()=>productDialog.close();
     document.querySelector('#product-form').addEventListener('submit',async e=>{
       e.preventDefault();const val=id=>document.querySelector(id).value.trim();
       const error=document.querySelector('#product-error');error.classList.add('hidden');
       const button=e.target.querySelector('[type=submit]');button.disabled=true;
       try{
-        await api('/products',{method:'POST',body:JSON.stringify({name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),stock:Number(val('#p-stock'))})});
-        e.target.reset();productDialog.close();toast('Product added');await refresh();
+        const payload={name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost'))};
+        if(!editingProduct)payload.stock=Number(val('#p-stock'));
+        await api(editingProduct?'/products/'+editingProduct:'/products',{method:editingProduct?'PATCH':'POST',body:JSON.stringify(payload)});
+        const wasEditing=!!editingProduct;
+        e.target.reset();productDialog.close();toast(wasEditing?'Product updated':'Product added');await refresh();
       }catch(err){error.textContent=err.message;error.classList.remove('hidden')}finally{button.disabled=false}
     });
     document.querySelector('#demo-products').addEventListener('click',async e=>{
@@ -332,7 +381,37 @@
         await Promise.allSettled([loadProducts(),loadSalesHistory()]);
       }catch(e){toast(e.message,true)}finally{button.disabled=!basket.length}
     };
-    async function loadInventory(){const {data}=await api('/stocks');document.querySelector('#inventory-table').innerHTML=data.length?data.map(row=>`<tr><td><strong>${esc(row.product?.name||'Unknown product')}</strong></td><td>${esc(row.product?.sku||'')}</td><td>${row.quantity}</td><td>${row.product?.reorderLevel??'—'}</td><td>${row.isLowStock?'<span class="pill warn">Low stock</span>':'<span class="pill">In stock</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No inventory balances yet.</td></tr>'}
+    let inventoryRows=[],inventoryShop='';
+    function renderInventory(){
+      const q=document.querySelector('#inventory-search').value.trim().toLowerCase();
+      const lowOnly=document.querySelector('#low-only').checked;
+      const rows=inventoryRows.filter(r=>(!lowOnly||r.isLowStock)&&[r.product?.name,r.product?.sku].some(v=>String(v||'').toLowerCase().includes(q)));
+      document.querySelector('#inventory-table').innerHTML=rows.length?rows.map(row=>
+        '<tr><td><strong>'+esc(row.product?.name||'Unknown product')+'</strong></td><td>'+esc(row.product?.sku||'')+'</td><td>'+row.quantity+'</td><td>'+(row.product?.reorderLevel??'—')+'</td><td><span class="pill '+(row.isLowStock?'warn':'')+'">'+(row.isLowStock?'Low stock':'In stock')+'</span></td></tr>'
+      ).join(''):'<tr><td colspan="5" class="empty">No inventory balances yet.</td></tr>';
+      document.querySelector('#inventory-cards').innerHTML=rows.map(row=>
+        '<article class="inventory-card"><div><strong>'+esc(row.product?.name||'Unknown product')+'</strong><span class="pill '+(row.isLowStock?'warn':'')+'">'+(row.isLowStock?'Low stock':'In stock')+'</span></div><div class="inventory-quantity"><span>On hand</span><b>'+row.quantity+'</b></div><small>'+esc(row.product?.sku||'')+'</small></article>'
+      ).join('')||'<div class="empty">No inventory balances yet.</div>';
+    }
+    async function loadInventory(){
+      const {data}=await api('/stocks');inventoryRows=data||[];
+      if(inventoryShop!==currentShop){
+        inventoryShop=currentShop;document.querySelector('#stock-check-result').innerHTML='';
+      }
+      renderInventory();
+    }
+    document.querySelector('#inventory-search').addEventListener('input',renderInventory);
+    document.querySelector('#low-only').addEventListener('change',renderInventory);
+    document.querySelector('#check-stock').onclick=async()=>{
+      const button=document.querySelector('#check-stock'), result=document.querySelector('#stock-check-result');
+      button.disabled=true;result.textContent='Checking balances…';
+      try{
+        const {data}=await api('/stocks/reconciliation');
+        result.innerHTML=data.discrepancyCount
+          ? '<div class="notice error"><strong>Differences found</strong>'+data.discrepancies.map(d=>'<div class="list-item"><span>'+esc(d.name)+'</span><span>'+d.balance+' / '+d.ledger+'</span></div>').join('')+'</div>'
+          : '<div class="notice">Balances match recorded movements.</div>';
+      }catch(e){result.textContent=e.message}finally{button.disabled=false}
+    };
     document.querySelector('#adjust-form').addEventListener('submit',async e=>{e.preventDefault();try{await api('/stocks/adjustments',{method:'POST',body:JSON.stringify({productId:document.querySelector('#adj-product').value,countedQuantity:Number(document.querySelector('#adj-qty').value),reason:document.querySelector('#adj-reason').value})});e.target.reset();toast('Stock adjustment saved');await loadProducts();await loadInventory()}catch(err){toast(err.message,true)}});
     async function loadOrders(){const {data}=await api('/orders');document.querySelector('#orders-list').innerHTML=data.length?data.map(o=>`<div class="list-item"><div><strong>${esc(o.orderNumber)}</strong><div class="muted-text">${esc(o.supplier)} · ${o.items?.length||0} item(s) · ${money(o.totalCost)}</div><div class="muted-text">${o.expiresAt&&o.status==='draft'?`Confirmation due ${new Date(o.expiresAt).toLocaleDateString()}`:''}</div></div><div class="toolbar"><span class="pill ${o.status==='expired'||o.status==='cancelled'?'muted':o.status==='draft'?'warn':''}">${esc(o.status)}</span>${o.status==='draft'?`<button class="button secondary small" data-confirm="${esc(o._id)}">Confirm</button>`:''}${o.status==='ordered'?`<button class="button small" data-receive="${esc(o._id)}">Receive</button>`:''}</div></div>`).join(''):'<div class="empty">No purchase orders yet.</div>';document.querySelectorAll('[data-confirm]').forEach(b=>b.addEventListener('click',()=>changeOrder(b.dataset.confirm,{status:'ordered'})));document.querySelectorAll('[data-receive]').forEach(b=>b.addEventListener('click',()=>receiveOrder(b.dataset.receive)))}
     async function changeOrder(id,body){try{await api(`/orders/${id}/status`,{method:'PATCH',body:JSON.stringify(body)});toast('Supplier confirmation recorded');await loadOrders()}catch(e){toast(e.message,true)}}

@@ -1,5 +1,11 @@
 (() => {
   const ar = {
+    'All categories':'كل الفئات','Edit product':'تعديل المنتج','Product updated':'تم تحديث المنتج',
+    'Stock reconciliation':'مطابقة المخزون','Compare current balances with recorded stock movements for this branch.':'قارن الأرصدة الحالية بحركات المخزون المسجلة لهذا الفرع.',
+    'Check balances':'فحص الأرصدة','Checking balances…':'جارٍ فحص الأرصدة…','Differences found':'توجد فروقات',
+    'Balances match recorded movements.':'الأرصدة مطابقة للحركات المسجلة.',
+    'Search inventory':'ابحث في المخزون','Low stock only':'المخزون المنخفض فقط',
+
     'Quick actions':'إجراءات سريعة','Manage products':'إدارة المنتجات','View inventory':'عرض المخزون',
     'Quick picks':'اختيار سريع','cash':'نقدي','card':'بطاقة','other':'أخرى',
 

@@ -4,7 +4,7 @@ import Shop from '../models/Shop.js';
 import StockBalance from '../models/StockBalance.js';
 import StockMovement from '../models/StockMovement.js';
 import ApiError from '../utils/ApiError.js';
-import { adjustStock, ensureInitialBranches, getDefaultShop, getStockQuantity, resolveShop, withTransaction } from '../services/stockService.js';
+import { adjustStock, ensureInitialBranches, getDefaultShop, resolveShop, withTransaction } from '../services/stockService.js';
 
 export async function listStock(req, res) {
   const shop = await resolveShop(req.query.shopId);
@@ -50,21 +50,23 @@ export async function createAdjustment(req, res) {
 export async function reconcileStock(req, res) {
   const shop = await resolveShop(req.query.shopId);
   const report = await withTransaction(async (session) => {
-    const products = await Product.find({ isActive: true }).session(session);
-    for (const product of products) await getStockQuantity(shop, product, session);
-    const [balances, movements] = await Promise.all([
-      StockBalance.find({ shop: shop._id, product: { $in: products.map((product) => product._id) } }).session(session).lean(),
-      StockMovement.aggregate([
-        { $match: { shop: shop._id, product: { $in: products.map((product) => product._id) } } },
-        { $group: { _id: '$product', quantity: { $sum: '$delta' } } }
-      ]).session(session)
-    ]);
-    const balanceByProduct = new Map(balances.map((balance) => [String(balance.product), balance.quantity]));
-    const ledgerByProduct = new Map(movements.map((movement) => [String(movement._id), movement.quantity]));
-    const discrepancies = products.flatMap((product) => {
-      const balance = balanceByProduct.get(String(product._id)) || 0;
-      const ledger = ledgerByProduct.get(String(product._id)) || 0;
-      return balance === ledger ? [] : [{ productId: product._id, name: product.name, balance, ledger, difference: balance - ledger }];
+    const products = await Product.find({ isActive: true }).session(session).lean();
+    const productIds = products.map(product => product._id);
+    const balances = await StockBalance.find({ shop: shop._id, product: { $in: productIds } }).session(session).lean();
+    const movements = await StockMovement.aggregate([
+      { $match: { shop: shop._id, product: { $in: productIds } } },
+      { $group: { _id: '$product', quantity: { $sum: '$delta' } } }
+    ]).session(session);
+    const balanceByProduct = new Map(balances.map(balance => [String(balance.product), balance.quantity]));
+    const ledgerByProduct = new Map(movements.map(movement => [String(movement._id), movement.quantity]));
+    const discrepancies = products.flatMap(product => {
+      const id = String(product._id);
+      const balance = balanceByProduct.get(id) ?? (shop.isDefault ? Number(product.stock || 0) : 0);
+      const ledger = ledgerByProduct.get(id) || 0;
+      return balance === ledger ? [] : [{
+        productId: product._id, name: product.name, balance, ledger, difference: balance - ledger,
+        missingBalance: !balanceByProduct.has(id)
+      }];
     });
     return { productsChecked: products.length, discrepancyCount: discrepancies.length, discrepancies };
   });

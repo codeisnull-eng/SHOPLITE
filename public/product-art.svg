@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dairy" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#e4f3ed"/>
+    <ellipse cx="82" cy="94" rx="48" ry="6" fill="#bcdacc"/>
+    <path d="M51 34 63 18h30l11 16v57H51z" fill="#f9fffc" stroke="#5b9179" stroke-width="2"/>
+    <path d="M51 34h34l8-16H63z" fill="#7bc6a1"/><path d="M85 34h19v57H85z" fill="#c4e6d5"/>
+    <path d="M51 53h34v25H51z" fill="#68b58f"/><path d="M65 59c-7 9-5 14 1 14s8-5-1-14" fill="#f3fff8"/>
+    <path d="M63 18v-4h30v4" fill="#478b6d"/>
+  </symbol>
+  <symbol id="bakery" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#fff0d9"/>
+    <ellipse cx="81" cy="90" rx="53" ry="7" fill="#e9d4ad"/>
+    <path d="M28 70c2-24 21-40 55-41 28-1 48 13 51 36 2 15-13 23-34 24H54c-18-1-29-7-26-19z" fill="#cf8640" stroke="#aa652e" stroke-width="2"/>
+    <path d="M32 64c8-22 27-32 51-32 25 0 41 10 48 30-23-10-72-7-99 2z" fill="#e6a959"/>
+    <path d="m53 45 10 13m12-20 11 17m13-17 10 18" stroke="#fff0cb" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="drinks" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#e6efff"/>
+    <ellipse cx="80" cy="95" rx="32" ry="5" fill="#c2d6f1"/>
+    <path d="M69 17h22v15l12 16v39c0 5-4 8-9 8H66c-5 0-9-3-9-8V48l12-16z" fill="#f3faff" stroke="#6a92b9" stroke-width="2"/>
+    <path d="M69 14h22v9H69z" fill="#4e80b0"/><path d="M58 53h44v26H58z" fill="#f6a64a"/>
+    <circle cx="80" cy="66" r="9" fill="#ffdb79"/><path d="M80 56q4-7 10-6" stroke="#609957" stroke-width="3" fill="none"/>
+  </symbol>
+  <symbol id="produce" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#f2eedb"/>
+    <ellipse cx="81" cy="94" rx="49" ry="6" fill="#d8d0ac"/>
+    <path d="M50 44c-18-9-31 6-29 23 2 17 16 27 29 24 15 4 29-10 30-26 1-17-14-29-30-21z" fill="#da6651" stroke="#b84f3f" stroke-width="2"/>
+    <path d="M50 45q-4-14 4-21" fill="none" stroke="#735032" stroke-width="4" stroke-linecap="round"/>
+    <path d="M52 35q10-15 25-8-7 13-25 8" fill="#619c51"/>
+    <path d="M97 49c-14-8-25 3-25 19 0 15 12 25 25 22 15 3 29-10 29-25 0-15-14-23-29-16z" fill="#ecb546"/>
+    <path d="M98 49q0-12 7-18" stroke="#735032" stroke-width="3" fill="none"/>
+  </symbol>
+  <symbol id="pantry" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#f4e9f8"/>
+    <ellipse cx="80" cy="95" rx="39" ry="5" fill="#ddc8e6"/>
+    <path d="M49 27h63l-5 12 9 44c1 7-4 11-11 11H54c-7 0-12-4-10-11l9-44z" fill="#d4a96f" stroke="#a77c49" stroke-width="2"/>
+    <path d="M49 27h63v9H49z" fill="#a77c49"/><rect x="52" y="48" width="56" height="30" rx="5" fill="#f9efdc"/>
+    <path d="M66 66q14-18 28 0-15 12-28 0" fill="#8c6544"/>
+  </symbol>
+  <symbol id="general" viewBox="0 0 160 110">
+    <rect width="160" height="110" rx="14" fill="#e6f2ea"/>
+    <ellipse cx="80" cy="94" rx="39" ry="5" fill="#c4ddcc"/>
+    <path d="M44 41h72l-7 47H51z" fill="#73ba91" stroke="#478663" stroke-width="2"/>
+    <path d="M59 43V32a21 21 0 0 1 42 0v11" stroke="#478663" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="m68 64 9 9 17-19" stroke="#f4fff8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
