@@ -1,5 +1,11 @@
 (() => {
   const ar = {
+    'Sales history':'سجل المبيعات','Stock transfers':'نقل المخزون','Smart alerts':'التنبيهات الذكية',
+    'Refresh alerts':'تحديث التنبيهات','Find a sale and reprint its receipt for the selected branch.':'ابحث عن عملية بيع وأعد طباعة فاتورتها للفرع المختار.',
+    'Receipt number':'رقم الفاتورة','Search sales':'بحث المبيعات','Clear filters':'مسح الفلاتر','Load more':'تحميل المزيد',
+    'Move stock between branches and keep both balances updated.':'انقل المخزون بين الفروع وحدّث رصيد الفرعين.',
+    'New transfer':'نقل جديد','From branch':'من فرع','To branch':'إلى فرع','Note':'ملاحظة',
+    'Transfer stock':'نقل المخزون','Transfer history':'سجل النقل',
     'Cash received':'النقد المستلم','Exact amount':'المبلغ بالضبط','Change due':'الباقي',
     'Selected branch':'الفرع المختار','Open branch':'فتح الفرع','Low stock':'مخزون منخفض',
     'Loading branch summary…':'جارٍ تحميل ملخص الفرع…',

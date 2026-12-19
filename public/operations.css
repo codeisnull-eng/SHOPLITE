@@ -1,0 +1,9 @@
+.insights-card { margin-bottom: 16px; }
+.insights-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 9px; }
+.insight-item { display: grid; gap: 5px; text-align: start; border: 1px solid #d59c4155; border-radius: 12px; background: #d59c4110; color: inherit; padding: 12px; cursor: pointer; font: inherit; }
+.insight-item span { font-size: 12px; overflow-wrap: anywhere; }
+.operations-filters { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.operations-filters .field { min-width: 135px; }
+#more-sales { justify-self: center; }
+#more-sales[hidden] { display: none; }
+@media(max-width: 600px) { .operations-filters .field { flex-basis: 100%; } }

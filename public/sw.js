@@ -1,6 +1,6 @@
-const CACHE = 'shoplite-shell-v10';
+const CACHE = 'shoplite-shell-v11';
 const ASSETS = [
-  '/checkout-ux.js', '/checkout-ux.css', '/staff-demo.js', '/staff-demo.css', '/payment.css', '/fulfillment.js', '/fulfillment.css', '/offline.html', '/reports.css', '/reports.js', '/catalog.css', '/product-art.svg', '/experience.css', '/appearance.css', '/appearance.js', '/mobile.css', '/pwa.js',
+  '/operations.js', '/operations.css', '/checkout-ux.js', '/checkout-ux.css', '/staff-demo.js', '/staff-demo.css', '/payment.css', '/fulfillment.js', '/fulfillment.css', '/offline.html', '/reports.css', '/reports.js', '/catalog.css', '/product-art.svg', '/experience.css', '/appearance.css', '/appearance.js', '/mobile.css', '/pwa.js',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/apple-touch-icon.png', '/photos/milk.jpg', '/photos/coffee.jpg',
   '/photos/bread.jpg', '/photos/juice.jpg', '/photos/rice.jpg', '/photos/apples.jpg'

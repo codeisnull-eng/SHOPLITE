@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import Product from '../models/Product.js';
 import Sale from '../models/Sale.js';
 import ApiError from '../utils/ApiError.js';
+import { dayStart, shiftDate } from '../utils/businessDates.js';
 import { applyStockMovement, getStockQuantity, resolveShop, withTransaction } from '../services/stockService.js';
 
 export async function listSales(req, res) {
@@ -12,9 +13,21 @@ export async function listSales(req, res) {
     if (!/^[a-z0-9-]{1,100}$/i.test(receipt)) throw new ApiError(400, 'Enter a valid receipt number.');
     filter.receiptNumber = { $regex: receipt, $options: 'i' };
   }
-  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
-  const sales = await Sale.find(filter).sort({ createdAt: -1 }).limit(limit);
-  res.json({ success: true, count: sales.length, data: sales });
+  function validDay(value) {
+    const key = String(value);
+    return /^\d{4}-\d{2}-\d{2}$/.test(key) && !Number.isNaN(Date.parse(key)) && new Date(key).toISOString().slice(0, 10) === key;
+  }
+  if (req.query.from || req.query.to) {
+    const { from, to } = req.query;
+    if ((from && !validDay(from)) || (to && !validDay(to)) || (from && to && from > to)) throw new ApiError(400, 'Enter a valid date range.');
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = dayStart(from);
+    if (to) filter.createdAt.$lt = dayStart(shiftDate(to, 1));
+  }
+  const limit = Math.min(Math.max(Math.floor(Number(req.query.limit) || 100), 1), 500);
+  const page = Math.max(Math.floor(Number(req.query.page) || 1), 1);
+  const sales = await Sale.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit);
+  res.json({ success: true, count: sales.length, page, hasMore: sales.length === limit, data: sales });
 }
 
 export async function createSale(req, res) {

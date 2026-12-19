@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="/payment.css">
   <link rel="stylesheet" href="/staff-demo.css">
   <link rel="stylesheet" href="/checkout-ux.css">
+  <link rel="stylesheet" href="/operations.css">
 </head>
 <body>
   <div class="layout">
@@ -37,6 +38,8 @@
         <div class="nav-heading">Store operations</div>
         <button data-page="products"><span class="icon">▤</span> Products</button>
         <button data-page="pos"><span class="icon">▣</span> Point of sale</button>
+        <button data-page="sales"><span class="icon">▤</span> Sales history</button>
+        <button data-page="transfers"><span class="icon">⇄</span> Stock transfers</button>
         <button data-page="returns"><span class="icon">↶</span> Returns</button>
         <button data-page="inventory"><span class="icon">▥</span> Inventory <span id="stock-badge" class="nav-badge" hidden></span></button>
         <button data-page="reports"><span class="icon">▤</span> Sales reports</button>
@@ -63,6 +66,7 @@
             <article class="card"><div class="stat-label">Open purchase orders</div><div class="stat-value" id="pending-orders">—</div><div class="stat-foot">Draft or confirmed</div></article>
           </div>
           <div id="dashboard-stock-alert" class="stock-banner" hidden><div><strong>Stock alert</strong><span id="dashboard-stock-count"></span></div><button class="button secondary" data-go="inventory">View inventory</button></div>
+          <article class="card stack insights-card"><div class="section-title"><span>Smart alerts</span><button class="button secondary small" id="refresh-insights" type="button">Refresh alerts</button></div><div id="insights-status" class="muted-text" aria-live="polite"></div><div id="insights-list" class="insights-list"></div></article>
           <div class="quick-actions"><strong>Quick actions</strong><button class="button secondary" data-go="products">Manage products</button><button class="button secondary" data-go="inventory">View inventory</button><button class="button secondary" data-go="orders">Purchase orders</button></div>
           <div class="grid analytics-grid">
             <article class="card"><div class="section-title">Sales trend</div><div class="sub">Revenue over the last 7 days</div><div id="sales-trend" class="trend-chart" role="img" aria-label="Revenue over the last 7 days"></div></article>
@@ -186,6 +190,37 @@
           </article>
           <div id="report-results" class="report-results" hidden></div>
         </section>
+        <section class="page" id="page-sales">
+          <div class="page-head"><div><h1>Sales history</h1><div class="sub">Find a sale and reprint its receipt for the selected branch.</div></div></div>
+          <article class="card stack">
+            <form id="sales-search-form" class="operations-filters">
+              <div class="field"><label for="sales-receipt">Receipt number</label><input class="input" id="sales-receipt" type="search" placeholder="Enter receipt number"></div>
+              <div class="field"><label for="sales-from">From</label><input class="input" id="sales-from" type="date"></div>
+              <div class="field"><label for="sales-to">To</label><input class="input" id="sales-to" type="date"></div>
+              <button class="button" type="submit">Search sales</button>
+              <button class="button secondary" id="clear-sales-search" type="button">Clear filters</button>
+            </form>
+            <div id="sales-results" class="list" aria-live="polite"></div>
+            <button class="button secondary" id="more-sales" type="button" hidden>Load more</button>
+          </article>
+        </section>
+        <section class="page" id="page-transfers">
+          <div class="page-head"><div><h1>Stock transfers</h1><div class="sub">Move stock between branches and keep both balances updated.</div></div></div>
+          <div class="grid two fulfillment-grid">
+            <article class="card stack"><div class="section-title">New transfer</div>
+              <form class="stack" id="transfer-form">
+                <div class="field"><label for="transfer-from">From branch</label><select class="input" id="transfer-from" required></select></div>
+                <div class="field"><label for="transfer-to">To branch</label><select class="input" id="transfer-to" required></select></div>
+                <div class="field"><label for="transfer-product">Product</label><select class="input" id="transfer-product" required></select></div>
+                <div class="field"><label for="transfer-quantity">Quantity</label><input class="input" id="transfer-quantity" type="number" min="1" step="1" required value="1"></div>
+                <div class="field"><label for="transfer-note">Note</label><input class="input" id="transfer-note" maxlength="300" placeholder="Optional"></div>
+                <div id="transfer-status" class="muted-text" aria-live="polite"></div>
+                <button class="button" id="save-transfer" type="submit">Transfer stock</button>
+              </form>
+            </article>
+            <article class="card stack"><div class="section-title">Transfer history</div><div id="transfer-history" class="list"></div></article>
+          </div>
+        </section>
         <section class="page" id="page-returns">
           <div class="page-head"><div><h1>Returns</h1><div class="sub">Record a return against an existing receipt.</div></div></div>
           <div class="grid two fulfillment-grid">
@@ -284,6 +319,7 @@
   <script src="/fulfillment.js"></script>
   <script src="/staff-demo.js"></script>
   <script src="/checkout-ux.js"></script>
+  <script src="/operations.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
@@ -302,9 +338,9 @@
       if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
     }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
-    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',staff:'Staff directory',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
+    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',staff:'Staff directory',sales:'Sales history',transfers:'Stock transfers',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
-    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')await renderBranches();if(activePage==='staff')renderStaffDemo();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
+    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard'){await loadDashboard();await loadInsights();}if(activePage==='sales')await loadSalesWorkspace();if(activePage==='transfers')await loadTransfers();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')await renderBranches();if(activePage==='staff')renderStaffDemo();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];renderStockAlerts(products);syncOrderWorkspace(products,currentShop);const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     const photoKeys=['milk','coffee','bread','juice','rice','apples'];
