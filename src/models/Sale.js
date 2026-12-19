@@ -20,6 +20,8 @@ const saleSchema = new mongoose.Schema({
   total: { type: Number, required: true, min: 0 },
   taxTotal: { type: Number, min: 0, default: 0 },
   paymentMethod: { type: String, enum: ['cash', 'card', 'other'], default: 'cash' },
+  cashReceived: { type: Number, min: 0, default: null },
+  changeDue: { type: Number, min: 0, default: null },
   paymentReference: { type: String, trim: true, maxlength: 40, default: '' },
   createdAt: { type: Date, default: Date.now }
 }, { timestamps: true });

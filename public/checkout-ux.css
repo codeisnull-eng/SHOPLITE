@@ -1,0 +1,13 @@
+.cash-panel { display: grid; gap: 8px; padding: 12px; border: 1px solid #91aa9b55; border-radius: 12px; }
+.cash-panel[hidden] { display: none; }
+.cash-panel .button { justify-self: start; }
+.cash-change { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.cash-change strong, .card-recorded { color: #159463; }
+.card-recorded { padding: 10px; border-radius: 10px; background: #15946318; margin-bottom: 10px; animation: payment-pop .3s ease-out; }
+.branch-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 14px 0; }
+.branch-metrics div { border-radius: 10px; background: #1594630e; padding: 9px; display: grid; gap: 4px; }
+.branch-metrics span { font-size: 11px; }
+.branch-metrics strong { font-size: 15px; overflow-wrap: anywhere; }
+.branch-card .toolbar { flex-wrap: wrap; }
+@media(max-width: 480px) { .branch-metrics { grid-template-columns: 1fr; } }
+@media(prefers-reduced-motion: reduce) { .card-recorded { animation: none; } }

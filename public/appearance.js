@@ -1,5 +1,8 @@
 (() => {
   const ar = {
+    'Cash received':'النقد المستلم','Exact amount':'المبلغ بالضبط','Change due':'الباقي',
+    'Selected branch':'الفرع المختار','Open branch':'فتح الفرع','Low stock':'مخزون منخفض',
+    'Loading branch summary…':'جارٍ تحميل ملخص الفرع…',
     'Role responsibilities':'مسؤوليات الوظائف','Example division of work for the three branches.':'مثال لتوزيع العمل على الفروع الثلاثة.',
     'Purchase order example':'مثال طلب شراء','Requested quantity':'الكمية المطلوبة',
     'Staff directory':'دليل الموظفين','Explore staff roles and branch assignments.':'استعرض الوظائف وتوزيع الموظفين على الفروع.',

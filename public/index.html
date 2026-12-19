@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/fulfillment.css">
   <link rel="stylesheet" href="/payment.css">
   <link rel="stylesheet" href="/staff-demo.css">
+  <link rel="stylesheet" href="/checkout-ux.css">
 </head>
 <body>
   <div class="layout">
@@ -159,6 +160,12 @@
               <div id="basket" class="list"></div>
               <div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div>
               <fieldset class="payment-picker"><legend>Payment method</legend><div class="payment-options"><label class="payment-option"><input type="radio" name="payment-choice" value="cash" checked><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="34" height="20" rx="4"/><circle cx="20" cy="16" r="5"/><path d="M7 12h4m18 8h4"/></svg></span><span>Cash</span></label><label class="payment-option"><input type="radio" name="payment-choice" value="card" ><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="34" height="23" rx="4"/><path d="M4 12h32M8 21h8"/></svg></span><span>Card</span></label><label class="payment-option"><input type="radio" name="payment-choice" value="other" ><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="16" r="2"/><circle cx="20" cy="16" r="2"/><circle cx="31" cy="16" r="2"/></svg></span><span>Other</span></label></div><div class="field payment-reference" id="payment-reference" hidden><label for="payment-ref">Payment reference (optional)</label><input class="input" id="payment-ref" maxlength="40" placeholder="Transaction reference"></div></fieldset>
+              <div class="cash-panel" id="cash-panel">
+                <div class="field"><label for="cash-received">Cash received</label><input class="input" id="cash-received" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+                <button class="button secondary small" type="button" id="exact-cash">Exact amount</button>
+                <div class="cash-change"><span>Change due</span><strong id="cash-change">JOD 0.00</strong></div>
+                <div id="cash-message" class="muted-text" aria-live="polite"></div>
+              </div>
               <button id="checkout" class="button checkout-button">Complete sale</button>
             </article>
           </div>
@@ -276,6 +283,7 @@
   <script src="/reports.js"></script>
   <script src="/fulfillment.js"></script>
   <script src="/staff-demo.js"></script>
+  <script src="/checkout-ux.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
@@ -296,7 +304,7 @@
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
     function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',staff:'Staff directory',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
-    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='staff')renderStaffDemo();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
+    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')await renderBranches();if(activePage==='staff')renderStaffDemo();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];renderStockAlerts(products);syncOrderWorkspace(products,currentShop);const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     const photoKeys=['milk','coffee','bread','juice','rice','apples'];
@@ -457,6 +465,7 @@
       document.querySelector('#basket-count').textContent=count;
       document.querySelector('#catalog-basket-count').textContent=count;
       document.querySelector('#checkout').disabled=!basket.length;
+      window.updateCashSummary?.();
       document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()});
       document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
         const index=Number(b.dataset.index), delta=Number(b.dataset.step);
@@ -487,8 +496,9 @@
         (sale.discount?'<div class="receipt-item"><span>'+receiptText('Discount','الخصم')+'</span><span>'+esc(money(sale.discount))+'</span></div>':'')+
         '<div class="total-line"><span>'+receiptText('Total','الإجمالي')+'</span><span>'+esc(money(sale.total))+'</span></div>'+
         '<div class="receipt-meta">'+receiptText('Payment method','طريقة الدفع')+': '+esc(method)+
-        (sale.paymentReference?'<div>'+receiptText('Payment reference','مرجع الدفع')+': '+esc(sale.paymentReference)+'</div>':'')+'</div>';
-      document.querySelector('#receipt-content').innerHTML=(justSaved?'<p class="receipt-saved">'+receiptText('Sale saved. Print a customer copy?','تم حفظ البيع. هل تريد طباعة نسخة للعميل؟')+'</p>':'')+content;
+        (sale.paymentReference?'<div>'+receiptText('Payment reference','مرجع الدفع')+': '+esc(sale.paymentReference)+'</div>':'')+
+        (sale.paymentMethod==='cash'&&sale.cashReceived!=null?'<div>'+receiptText('Cash received','النقد المستلم')+': '+esc(money(sale.cashReceived))+'</div><div>'+receiptText('Change due','الباقي')+': '+esc(money(sale.changeDue))+'</div>':'')+'</div>';
+      document.querySelector('#receipt-content').innerHTML=(justSaved&&sale.paymentMethod==='card'?'<div class="card-recorded">✓ '+receiptText('Card sale recorded','تم تسجيل البيع بالبطاقة')+'</div>':'')+(justSaved?'<p class="receipt-saved">'+receiptText('Sale saved. Print a customer copy?','تم حفظ البيع. هل تريد طباعة نسخة للعميل؟')+'</p>':'')+content;
       document.querySelector('#print-receipt-area').innerHTML=content;
       document.querySelector('#receipt-dialog').showModal();
     }
@@ -503,14 +513,15 @@
       if(!card)document.querySelector('#payment-ref').value='';
     }));
     document.querySelector('#checkout').onclick=async()=>{
-      if(!basket.length)return;
+      if(!basket.length || document.querySelector('#checkout').disabled)return;
       const button=document.querySelector('#checkout');button.disabled=true;
       try{
-        const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('[name="payment-choice"]:checked').value,paymentReference:document.querySelector('#payment-ref').value.trim()})});
+        const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('[name="payment-choice"]:checked').value,paymentReference:document.querySelector('#payment-ref').value.trim(),cashReceived:window.getCashReceived?.()})});
         basket=[];renderBasket();showReceipt(result.data,true);
         document.querySelector('#payment-ref').value='';
+        window.resetCashEntry?.();
         await Promise.allSettled([loadProducts(),loadSalesHistory()]);
-      }catch(e){toast(e.message,true)}finally{button.disabled=!basket.length}
+      }catch(e){toast(e.message,true)}finally{button.disabled=!basket.length;window.updateCashSummary?.()}
     };
     let inventoryRows=[],inventoryShop='';
     function renderInventory(){
@@ -598,13 +609,24 @@
     }
     document.querySelector('#new-shop').onclick=()=>openBranchEditor();
     document.querySelector('#add-branch').onclick=()=>openBranchEditor();
-    function renderBranches(){
-      const container=document.querySelector('#branch-cards');
-      container.innerHTML=branchRecords.map(b=>'<article class="card branch-card"><div class="section-title"><h2>'+esc(b.name)+'</h2>'+(b._id===currentShop?'<span class="pill">Selected branch</span>':'')+'</div><div class="muted-text">'+esc(b.address||'—')+'</div><div class="toolbar"><button class="button" data-open-branch="'+esc(b._id)+'">Open branch</button><button class="button secondary" data-edit-branch="'+esc(b._id)+'">Edit</button></div></article>').join('');
-      container.querySelectorAll('[data-open-branch]').forEach(b=>b.onclick=()=>{
-        shopSelect.value=b.dataset.openBranch;shopSelect.dispatchEvent(new Event('change'));gotoPage('dashboard');
-      });
+    let branchRenderVersion=0;
+    async function renderBranches(){
+      const version=++branchRenderVersion, container=document.querySelector('#branch-cards');
+      const tr=receiptText;
+      container.innerHTML=branchRecords.map(b=>'<article class="card branch-card"><div class="section-title"><h2>'+esc(b.name)+'</h2>'+(b._id===currentShop?'<span class="pill">'+tr('Selected branch','الفرع المختار')+'</span>':'')+'</div><div class="muted-text">'+esc(b.address||'—')+'</div><div class="branch-metrics" id="branch-metrics-'+esc(b._id)+'">'+tr('Loading branch summary…','جارٍ تحميل ملخص الفرع…')+'</div><div class="toolbar"><button class="button" data-open-branch="'+esc(b._id)+'">'+tr('Open branch','فتح الفرع')+'</button><button class="button secondary" data-stock-branch="'+esc(b._id)+'">'+tr('View inventory','عرض المخزون')+'</button><button class="button secondary" data-edit-branch="'+esc(b._id)+'">'+tr('Edit','تعديل')+'</button></div></article>').join('');
+      const open=(id,page)=>{shopSelect.value=id;shopSelect.dispatchEvent(new Event('change'));if(currentShop===id)gotoPage(page)};
+      container.querySelectorAll('[data-open-branch]').forEach(b=>b.onclick=()=>open(b.dataset.openBranch,'dashboard'));
+      container.querySelectorAll('[data-stock-branch]').forEach(b=>b.onclick=()=>open(b.dataset.stockBranch,'inventory'));
       container.querySelectorAll('[data-edit-branch]').forEach(b=>b.onclick=()=>openBranchEditor(b.dataset.editBranch));
+      let summary={};
+      try{summary=(await api('/dashboard')).data.analytics.branches.reduce((a,b)=>(a[b.id]=b,a),{});}catch{}
+      await Promise.all(branchRecords.map(async b=>{
+        let low=null;
+        try{const response=await fetch(base+'/products?shopId='+encodeURIComponent(b._id));if(response.ok){const data=(await response.json()).data;low=data.filter(p=>p.stock<=p.reorderLevel).length;}}catch{}
+        if(version!==branchRenderVersion)return;
+        const el=document.getElementById('branch-metrics-'+b._id), row=summary[b._id];
+        if(el)el.innerHTML='<div><span>'+tr('Sales today','مبيعات اليوم')+'</span><strong>'+(row?row.count:'—')+'</strong></div><div><span>'+tr('Revenue today','إيراد اليوم')+'</span><strong>'+(row?esc(money(row.revenue)):'—')+'</strong></div><div><span>'+tr('Low stock','مخزون منخفض')+'</span><strong>'+(low??'—')+'</strong></div>';
+      }));
     }
     async function loadSalesHistory(){
       const {data}=await api('/sales?limit=20');

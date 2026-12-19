@@ -18,7 +18,7 @@ export async function listSales(req, res) {
 }
 
 export async function createSale(req, res) {
-  const { items, discount = 0, paymentMethod = 'cash', paymentReference = '', shopId } = req.body;
+  const { items, discount = 0, paymentMethod = 'cash', paymentReference = '', cashReceived, shopId } = req.body;
   if (!Array.isArray(items) || items.length === 0) throw new ApiError(400, 'Add at least one item to the sale.');
   if (!['cash', 'card', 'other'].includes(paymentMethod)) throw new ApiError(400, 'Invalid payment method.');
   const reference = typeof paymentReference === 'string' ? paymentReference.trim() : '';
@@ -54,11 +54,20 @@ export async function createSale(req, res) {
     const normalizedDiscount = Number(discountValue.toFixed(2));
     if (normalizedDiscount > subtotal) throw new ApiError(400, 'Discount cannot exceed the sale subtotal.');
 
+    const total = Number((subtotal - normalizedDiscount).toFixed(2));
+    let received = null, changeDue = null;
+    if (paymentMethod === 'cash') {
+      received = cashReceived == null ? total : Number(cashReceived);
+      if (!Number.isFinite(received) || received < total || Math.abs(received * 100 - Math.round(received * 100)) > 0.00001) {
+        throw new ApiError(400, 'Cash received must cover the total and use at most two decimal places.');
+      }
+      changeDue = Number((received - total).toFixed(2));
+    }
     const [created] = await Sale.create([{
       shop: shop._id, branchName: shop.name,
       receiptNumber: `SL-${Date.now()}-${randomUUID().slice(0, 6)}`,
       items: saleItems, subtotal, discount: normalizedDiscount,
-      total: Number((subtotal - normalizedDiscount).toFixed(2)), paymentMethod, paymentReference: paymentMethod === 'card' ? reference : ''
+      total, cashReceived: received, changeDue, paymentMethod, paymentReference: paymentMethod === 'card' ? reference : ''
     }], { session });
     for (const product of products) {
       await applyStockMovement({
