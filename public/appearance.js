@@ -1,5 +1,7 @@
 (() => {
   const ar = {
+    'Payment reference (optional)':'مرجع الدفع (اختياري)','Transaction reference':'مرجع العملية',
+    'Done':'تم','Other':'أخرى','Cash':'نقدي','Card':'بطاقة',
     'Search receipt number':'البحث برقم الفاتورة','Enter receipt number':'أدخل رقم الفاتورة',
     'Select receipt':'اختر الفاتورة','Estimated refund':'المبلغ المتوقع إرجاعه',
     'Use stock suggestions':'اقتراح كميات المخزون','Add order item':'إضافة صنف للطلب',

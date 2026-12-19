@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/catalog.css">
   <link rel="stylesheet" href="/reports.css">
   <link rel="stylesheet" href="/fulfillment.css">
+  <link rel="stylesheet" href="/payment.css">
 </head>
 <body>
   <div class="layout">
@@ -124,7 +125,7 @@
               <div class="section-title">Basket <span id="basket-count" class="pill">0</span></div>
               <div id="basket" class="list"></div>
               <div class="total-line"><span>Total</span><span id="basket-total">JOD 0.00</span></div>
-              <div class="field"><label for="payment">Payment method</label><select class="input" id="payment"><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></div>
+              <fieldset class="payment-picker"><legend>Payment method</legend><div class="payment-options"><label class="payment-option"><input type="radio" name="payment-choice" value="cash" checked><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="34" height="20" rx="4"/><circle cx="20" cy="16" r="5"/><path d="M7 12h4m18 8h4"/></svg></span><span>Cash</span></label><label class="payment-option"><input type="radio" name="payment-choice" value="card" ><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="34" height="23" rx="4"/><path d="M4 12h32M8 21h8"/></svg></span><span>Card</span></label><label class="payment-option"><input type="radio" name="payment-choice" value="other" ><span class="payment-icon" aria-hidden="true"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="16" r="2"/><circle cx="20" cy="16" r="2"/><circle cx="31" cy="16" r="2"/></svg></span><span>Other</span></label></div><div class="field payment-reference" id="payment-reference" hidden><label for="payment-ref">Payment reference (optional)</label><input class="input" id="payment-ref" maxlength="40" placeholder="Transaction reference"></div></fieldset>
               <button id="checkout" class="button checkout-button">Complete sale</button>
             </article>
           </div>
@@ -221,7 +222,7 @@
   <div class="toast" id="toast" role="status"></div>
   <dialog id="receipt-dialog" class="product-dialog receipt-dialog">
     <div id="receipt-content"></div>
-    <div class="receipt-actions"><button class="button" id="print-receipt" type="button">Print receipt</button><button class="button secondary" id="close-receipt" type="button">Close</button></div>
+    <div class="receipt-actions"><button class="button" id="print-receipt" type="button">Print receipt</button><button class="button secondary" id="close-receipt" type="button">Done</button></div>
   </dialog>
   <section id="print-receipt-area"></section>
   <section id="print-report-area"></section>
@@ -441,22 +442,39 @@
       return true;
     }
     document.querySelector('#add-to-basket').onclick=()=>addBasketProduct(document.querySelector('#pos-product').value,Number(document.querySelector('#pos-qty').value));
-    function showReceipt(sale){
-      const content='<div class="receipt-brand">ShopLite</div><h2>Sale receipt</h2><div class="muted-text">'+esc(sale.receiptNumber)+' · '+esc(new Date(sale.createdAt).toLocaleString(document.documentElement.lang))+'</div>'+
-        (sale.items||[]).map(i=>'<div class="list-item"><span>'+esc(i.name)+' × '+i.quantity+'</span><strong>'+esc(money(i.lineTotal))+'</strong></div>').join('')+
-        '<div class="total-line"><span>Total</span><span>'+esc(money(sale.total))+'</span></div><div class="muted-text">'+esc(sale.paymentMethod)+'</div>';
-      document.querySelector('#receipt-content').innerHTML=content;
+    const receiptText=(en,ar)=>document.documentElement.lang==='ar'?ar:en;
+    function showReceipt(sale,justSaved=false){
+      const lang=document.documentElement.lang;
+      const method=({cash:receiptText('Cash','نقدي'),card:receiptText('Card','بطاقة'),other:receiptText('Other','أخرى')})[sale.paymentMethod]||sale.paymentMethod;
+      const date=new Date(sale.createdAt).toLocaleString(lang,{timeZone:'Asia/Amman',dateStyle:'medium',timeStyle:'short'});
+      const content='<div class="receipt-brand">ShopLite</div><h2>'+receiptText('Sale receipt','فاتورة البيع')+'</h2>'+
+        '<div class="receipt-meta">'+(sale.branchName?'<div>'+esc(sale.branchName)+'</div>':'')+'<div>'+esc(sale.receiptNumber)+'</div><div>'+esc(date)+'</div></div>'+
+        '<div class="receipt-lines">'+(sale.items||[]).map(i=>'<div class="receipt-item"><span>'+esc(i.name)+' × '+i.quantity+'</span><strong>'+esc(money(i.lineTotal))+'</strong></div>').join('')+'</div>'+
+        (sale.discount?'<div class="receipt-item"><span>'+receiptText('Discount','الخصم')+'</span><span>'+esc(money(sale.discount))+'</span></div>':'')+
+        '<div class="total-line"><span>'+receiptText('Total','الإجمالي')+'</span><span>'+esc(money(sale.total))+'</span></div>'+
+        '<div class="receipt-meta">'+receiptText('Payment method','طريقة الدفع')+': '+esc(method)+
+        (sale.paymentReference?'<div>'+receiptText('Payment reference','مرجع الدفع')+': '+esc(sale.paymentReference)+'</div>':'')+'</div>';
+      document.querySelector('#receipt-content').innerHTML=(justSaved?'<p class="receipt-saved">'+receiptText('Sale saved. Print a customer copy?','تم حفظ البيع. هل تريد طباعة نسخة للعميل؟')+'</p>':'')+content;
       document.querySelector('#print-receipt-area').innerHTML=content;
       document.querySelector('#receipt-dialog').showModal();
     }
     document.querySelector('#close-receipt').onclick=()=>document.querySelector('#receipt-dialog').close();
-    document.querySelector('#print-receipt').onclick=()=>window.print();
+    document.querySelector('#print-receipt').onclick=()=>{
+      document.querySelector('#receipt-dialog').close();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
+    };
+    document.querySelectorAll('[name="payment-choice"]').forEach(input=>input.addEventListener('change',()=>{
+      const card=document.querySelector('[name="payment-choice"]:checked').value==='card';
+      document.querySelector('#payment-reference').hidden=!card;
+      if(!card)document.querySelector('#payment-ref').value='';
+    }));
     document.querySelector('#checkout').onclick=async()=>{
       if(!basket.length)return;
       const button=document.querySelector('#checkout');button.disabled=true;
       try{
-        const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('#payment').value})});
-        basket=[];renderBasket();showReceipt(result.data);
+        const result=await api('/sales',{method:'POST',body:JSON.stringify({items:basket.map(({productId,quantity})=>({productId,quantity})),paymentMethod:document.querySelector('[name="payment-choice"]:checked').value,paymentReference:document.querySelector('#payment-ref').value.trim()})});
+        basket=[];renderBasket();showReceipt(result.data,true);
+        document.querySelector('#payment-ref').value='';
         await Promise.allSettled([loadProducts(),loadSalesHistory()]);
       }catch(e){toast(e.message,true)}finally{button.disabled=!basket.length}
     };
