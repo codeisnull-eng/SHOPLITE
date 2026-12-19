@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/reports.css">
   <link rel="stylesheet" href="/fulfillment.css">
   <link rel="stylesheet" href="/payment.css">
+  <link rel="stylesheet" href="/staff-demo.css">
 </head>
 <body>
   <div class="layout">
@@ -31,6 +32,7 @@
         <div class="nav-heading">Workspace</div>
         <button class="active" data-page="dashboard"><span class="icon">▦</span> Dashboard</button>
         <button data-page="branches"><span class="icon">▧</span> Branches</button>
+        <button data-page="staff"><span class="icon">♙</span> Staff directory</button>
         <div class="nav-heading">Store operations</div>
         <button data-page="products"><span class="icon">▤</span> Products</button>
         <button data-page="pos"><span class="icon">▣</span> Point of sale</button>
@@ -73,6 +75,26 @@
         <section class="page" id="page-branches">
           <div class="page-head"><div><h1>Branches</h1><div class="sub">Choose a branch to view its sales and inventory.</div></div><button class="button" id="add-branch">＋ Add branch</button></div>
           <div id="branch-cards" class="grid branch-grid"></div>
+        </section>
+        <section class="page" id="page-staff">
+          <div class="page-head"><div><h1>Staff directory</h1><div class="sub">Explore staff roles and branch assignments.</div></div></div>
+          <div class="notice">Demo only. Changes are saved in this browser tab for the presentation.</div>
+          <div class="grid two staff-grid">
+            <article class="card stack">
+              <div class="section-title" id="staff-form-title">Add staff member</div>
+              <form class="stack" id="staff-form">
+                <div class="field"><label for="staff-name">Name</label><input id="staff-name" class="input" required maxlength="80" placeholder="Staff name"></div>
+                <div class="field"><label for="staff-role">Job role</label><select class="input" id="staff-role"><option value="owner">Owner</option><option value="manager">Branch manager</option><option value="cashier">Cashier</option><option value="inventory">Inventory clerk</option></select></div>
+                <div class="field"><label for="staff-branch">Branch</label><select class="input" id="staff-branch"></select></div>
+                <div class="toolbar"><button class="button" type="submit" id="staff-save">Add staff member</button><button class="button secondary" type="button" id="staff-cancel" hidden>Cancel</button></div>
+              </form>
+            </article>
+            <article class="card stack"><div class="section-title">Team members</div>
+              <select id="staff-filter" class="input" aria-label="Filter by branch"></select>
+              <div id="staff-list" class="list"></div>
+              <button class="button secondary" id="staff-reset" type="button">Reset demo data</button>
+            </article>
+          </div>
         </section>
         <section class="page" id="page-products">
           <div class="page-head"><div><h1>Products</h1><div class="sub">Manage names, prices, barcodes, and reorder levels.</div></div></div>
@@ -242,6 +264,7 @@
   <script src="/appearance.js"></script>
   <script src="/reports.js"></script>
   <script src="/fulfillment.js"></script>
+  <script src="/staff-demo.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
@@ -260,9 +283,9 @@
       if(!response.ok)throw new Error(body.message||`Request failed (${response.status})`);return body;
     }
     function showNotice(message,error=false){const el=document.querySelector('#notice');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden')}
-    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
+    function gotoPage(name){activePage=name;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelector('#top-title').textContent=({dashboard:'Overview',branches:'Branches',staff:'Staff directory',guide:'Project guide',products:'Products',pos:'Point of sale',returns:'Returns',inventory:'Inventory',reports:'Sales reports',orders:'Purchase orders',suppliers:'Suppliers'})[name];document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu-backdrop').hidden=true;document.querySelectorAll('.quick-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));return refresh()}
     document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>gotoPage(b.dataset.go)));document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#sidebar').classList.toggle('open'));document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',refresh));
-    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
+    async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='reports')await loadSalesReport();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='staff')renderStaffDemo();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];renderStockAlerts(products);syncOrderWorkspace(products,currentShop);const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
     const photoKeys=['milk','coffee','bread','juice','rice','apples'];

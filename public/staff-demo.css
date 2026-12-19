@@ -1,0 +1,7 @@
+.staff-grid { align-items: start; }
+.staff-entry { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #91aa9b44; }
+.staff-entry:last-child { border-bottom: 0; }
+.staff-avatar { width: 40px; height: 40px; border-radius: 12px; background: #15946322; color: #159463; display: grid; place-items: center; font-weight: 750; flex-shrink: 0; }
+.staff-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.staff-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+@media(max-width: 480px) { .staff-entry { flex-wrap: wrap; } .staff-actions { width: 100%; } }

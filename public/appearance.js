@@ -1,5 +1,11 @@
 (() => {
   const ar = {
+    'Staff directory':'دليل الموظفين','Explore staff roles and branch assignments.':'استعرض الوظائف وتوزيع الموظفين على الفروع.',
+    'Demo only. Changes are saved in this browser tab for the presentation.':'للعرض التجريبي فقط. تُحفظ التغييرات في علامة التبويب هذه.',
+    'Add staff member':'إضافة موظف','Edit staff member':'تعديل موظف','Staff name':'اسم الموظف',
+    'Job role':'المسمى الوظيفي','Owner':'صاحب المحلات','Branch manager':'مدير الفرع','Cashier':'كاشير','Inventory clerk':'موظف مخزون',
+    'Team members':'أعضاء الفريق','All branches':'كل الفروع','Cancel':'إلغاء','Reset demo data':'إعادة بيانات العرض',
+    'Edit':'تعديل','Remove':'إزالة','Save changes':'حفظ التغييرات',
     'Payment reference (optional)':'مرجع الدفع (اختياري)','Transaction reference':'مرجع العملية',
     'Done':'تم','Other':'أخرى','Cash':'نقدي','Card':'بطاقة',
     'Search receipt number':'البحث برقم الفاتورة','Enter receipt number':'أدخل رقم الفاتورة',
