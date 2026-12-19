@@ -1,5 +1,7 @@
 (() => {
   const ar = {
+    'Product details':'تفاصيل المنتج','Details':'التفاصيل','Confirm action':'تأكيد العملية','Confirm':'تأكيد',
+    'Branch stock':'مخزون الفروع','Recent movements':'الحركات الأخيرة','Unit price':'سعر الوحدة','Available':'المتوفر',
     'Sales history':'سجل المبيعات','Stock transfers':'نقل المخزون','Smart alerts':'التنبيهات الذكية',
     'Refresh alerts':'تحديث التنبيهات','Find a sale and reprint its receipt for the selected branch.':'ابحث عن عملية بيع وأعد طباعة فاتورتها للفرع المختار.',
     'Receipt number':'رقم الفاتورة','Search sales':'بحث المبيعات','Clear filters':'مسح الفلاتر','Load more':'تحميل المزيد',

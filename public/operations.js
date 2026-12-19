@@ -77,7 +77,7 @@
     if(!product||!toShopId||fromShopId===toShopId||!Number.isInteger(quantity)||quantity<1||quantity>product.stock){
       $('#transfer-status').textContent=tr('Choose different branches and an available quantity.','اختر فرعين مختلفين وكمية متوفرة.');return;
     }
-    if(!confirm(tr('Confirm this stock transfer?','تأكيد نقل المخزون؟')))return;
+    if(!await confirmAction('Confirm this stock transfer?','تأكيد نقل المخزون؟'))return;
     $('#save-transfer').disabled=true;
     try {
       await request('/operations/transfers',{method:'POST',body:JSON.stringify({fromShopId,toShopId,productId,quantity,note:$('#transfer-note').value.trim()})});
@@ -90,7 +90,7 @@
 
   async function openBranchPage(id,page,receipt='') {
     if(id&&branchRecords.some(b=>b._id===String(id))){
-      $('#shop-select').value=String(id);$('#shop-select').dispatchEvent(new Event('change'));
+      if(!await switchBranch(String(id),false))return;
     }
     if(page==='sales'){$('#sales-receipt').value=receipt;$('#sales-from').value='';$('#sales-to').value='';}
     await gotoPage(page);

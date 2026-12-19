@@ -142,6 +142,7 @@
       productId:selectedSale.items[Number(r.dataset.returnLine)].product,
       quantity:Number(r.querySelector('[data-qty]').value), disposition:r.querySelector('[data-disposition]').value
     }));
+    if (!await confirmAction('Record this return?','تسجيل هذا المرتجع؟')) return;
     savingReturn = true; returnTotal();
     try {
       await api('/returns', {method:'POST', body:JSON.stringify({saleId:selectedSale._id, items, reason:$('#r-reason').value.trim()})});
