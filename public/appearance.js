@@ -1,5 +1,11 @@
 (() => {
   const ar = {
+    'Search receipt number':'البحث برقم الفاتورة','Enter receipt number':'أدخل رقم الفاتورة',
+    'Select receipt':'اختر الفاتورة','Estimated refund':'المبلغ المتوقع إرجاعه',
+    'Use stock suggestions':'اقتراح كميات المخزون','Add order item':'إضافة صنف للطلب',
+    'Estimated cost':'التكلفة المتوقعة','Create draft order':'إنشاء مسودة طلب',
+    'Select or enter supplier name':'اختر أو أدخل اسم المورد','Record a return':'تسجيل مرتجع',
+
     'Reorder level':'حد إعادة الطلب','Report ready':'التقرير جاهز','Loading report…':'جارٍ تحميل التقرير…',
     'Apply filters to update the report.':'طبّق الفلاتر لتحديث التقرير.',
 

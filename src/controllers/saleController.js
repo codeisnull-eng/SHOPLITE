@@ -7,6 +7,11 @@ import { applyStockMovement, getStockQuantity, resolveShop, withTransaction } fr
 export async function listSales(req, res) {
   const shop = await resolveShop(req.query.shopId);
   const filter = req.query.shopId ? { shop: shop._id } : { $or: [{ shop: shop._id }, { shop: { $exists: false } }] };
+  if (req.query.receipt) {
+    const receipt = String(req.query.receipt).trim();
+    if (!/^[a-z0-9-]{1,100}$/i.test(receipt)) throw new ApiError(400, 'Enter a valid receipt number.');
+    filter.receiptNumber = { $regex: receipt, $options: 'i' };
+  }
   const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
   const sales = await Sale.find(filter).sort({ createdAt: -1 }).limit(limit);
   res.json({ success: true, count: sales.length, data: sales });

@@ -1,6 +1,7 @@
 import Product from '../models/Product.js';
 import PurchaseOrder from '../models/PurchaseOrder.js';
 import Supplier from '../models/Supplier.js';
+import StockBalance from '../models/StockBalance.js';
 import ApiError from '../utils/ApiError.js';
 import { applyStockMovement, resolveShop, withTransaction } from '../services/stockService.js';
 
@@ -14,6 +15,33 @@ export async function listOrders(req, res) {
   if (req.query.status) filter.status = req.query.status;
   const orders = await PurchaseOrder.find(filter).sort({ createdAt: -1 });
   res.json({ success: true, count: orders.length, data: orders });
+}
+
+export async function orderSuggestions(req, res) {
+  const shop = await resolveShop(req.query.shopId);
+  const products = await Product.find({ isActive: true }).lean();
+  const balances = await StockBalance.find({ shop: shop._id }).lean();
+  const incoming = await PurchaseOrder.aggregate([
+    { $match: { shop: shop._id, $or: [
+      { status: 'ordered' },
+      { status: 'draft', $or: [{ expiresAt: { $gt: new Date() } }, { expiresAt: null }] }
+    ] } },
+    { $unwind: '$items' },
+    { $group: { _id: '$items.product', quantity: { $sum: '$items.quantity' } } }
+  ]);
+  const stockMap = new Map(balances.map(b => [String(b.product), b.quantity]));
+  const incomingMap = new Map(incoming.map(i => [String(i._id), i.quantity]));
+  const suggestions = products.flatMap(p => {
+    const stock = stockMap.get(String(p._id)) ?? (shop.isDefault ? Number(p.stock || 0) : 0);
+    const onOrder = incomingMap.get(String(p._id)) || 0;
+    const level = p.reorderLevel ?? 5;
+    const target = Math.max(10, level * 2);
+    const quantity = Math.max(0, target - stock - onOrder);
+    return stock <= level && quantity > 0
+      ? [{ productId: p._id, name: p.name, stock, onOrder, reorderLevel: level, target, quantity, unitCost: p.cost || 0 }]
+      : [];
+  });
+  res.json({ success: true, data: suggestions });
 }
 
 export async function createOrder(req, res) {

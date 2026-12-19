@@ -1,0 +1,10 @@
+.fulfillment-grid { align-items: start; }
+.fulfillment-lines { display: grid; gap: .75rem; }
+.fulfillment-line { padding: 1rem; border: 1px solid var(--border, #dce5df); border-radius: 14px; background: var(--surface, transparent); display: grid; gap: .7rem; }
+.line-heading { display: flex; align-items: center; gap: .65rem; justify-content: space-between; }
+.line-heading input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: #16825c; }
+.line-heading:has(input[type=checkbox]) { justify-content: flex-start; }
+.line-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.line-fields label { display: grid; gap: .35rem; font-size: .85rem; color: var(--muted, #62756c); }
+.order-add { flex-wrap: wrap; }
+@media(max-width: 480px) { .line-fields { grid-template-columns: 1fr; } }

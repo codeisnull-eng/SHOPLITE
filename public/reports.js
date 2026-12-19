@@ -149,11 +149,7 @@
     list.querySelectorAll('[data-prepare-order]').forEach(button => button.onclick = async () => {
       const product = low.find(p => p._id === button.dataset.prepareOrder);
       if (!product) return;
-      await gotoPage('orders');
-      $('#o-product').value = product._id;
-      $('#o-qty').value = Math.max(1, Math.max(5, product.reorderLevel * 2) - product.stock);
-      $('#o-cost').value = product.cost || 0;
-      $('#o-supplier').focus();
+      await window.prepareOrder(product._id);
     });
   };
   setPeriod();
