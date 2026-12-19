@@ -79,6 +79,17 @@
         <section class="page" id="page-staff">
           <div class="page-head"><div><h1>Staff directory</h1><div class="sub">Explore staff roles and branch assignments.</div></div></div>
           <div class="notice">Demo only. Changes are saved in this browser tab for the presentation.</div>
+          <article class="card stack role-overview">
+            <div><div class="section-title">Role responsibilities</div><div class="sub">Example division of work for the three branches.</div></div>
+            <div id="role-cards" class="role-cards"></div>
+            <div class="order-example">
+              <strong>Purchase order example</strong>
+              <p id="order-example-description"></p>
+              <label for="example-quantity" id="example-quantity-label">Requested quantity</label>
+              <input id="example-quantity" type="range" min="1" max="100" value="12">
+              <div id="example-result" aria-live="polite"></div>
+            </div>
+          </article>
           <div class="grid two staff-grid">
             <article class="card stack">
               <div class="section-title" id="staff-form-title">Add staff member</div>

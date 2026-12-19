@@ -1,5 +1,7 @@
 (() => {
   const ar = {
+    'Role responsibilities':'مسؤوليات الوظائف','Example division of work for the three branches.':'مثال لتوزيع العمل على الفروع الثلاثة.',
+    'Purchase order example':'مثال طلب شراء','Requested quantity':'الكمية المطلوبة',
     'Staff directory':'دليل الموظفين','Explore staff roles and branch assignments.':'استعرض الوظائف وتوزيع الموظفين على الفروع.',
     'Demo only. Changes are saved in this browser tab for the presentation.':'للعرض التجريبي فقط. تُحفظ التغييرات في علامة التبويب هذه.',
     'Add staff member':'إضافة موظف','Edit staff member':'تعديل موظف','Staff name':'اسم الموظف',

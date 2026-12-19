@@ -5,3 +5,13 @@
 .staff-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .staff-actions { display: flex; gap: 5px; flex-wrap: wrap; }
 @media(max-width: 480px) { .staff-entry { flex-wrap: wrap; } .staff-actions { width: 100%; } }
+.role-overview { margin-bottom: 16px; }
+.role-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.role-card, .order-example { border: 1px solid #91aa9b55; border-radius: 12px; padding: 14px; }
+.role-card p, .order-example p { color: var(--muted,#61766b); font-size: 13px; line-height: 1.6; margin: 6px 0 0; }
+.order-example { display: grid; gap: 8px; }
+.order-example label { font-size: 13px; }
+.order-example input { width: min(100%,420px); accent-color: #159463; }
+#example-result { font-weight: 650; color: #159463; }
+@media(max-width: 850px) { .role-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 480px) { .role-cards { grid-template-columns: 1fr; } }
