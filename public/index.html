@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/checkout-ux.css">
   <link rel="stylesheet" href="/operations.css">
   <link rel="stylesheet" href="/interface.css">
+  <link rel="stylesheet" href="/workspace-layout.css">
 </head>
 <body>
   <div id="work-progress" aria-hidden="true"></div>
@@ -39,7 +40,7 @@
   </dialog>
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">shop<span>lite</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 13h20l-2 13H8L6 13Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 13V9a5 5 0 0 1 10 0v4M12 19h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="brand-word">shop<em>lite</em></span></div>
       <nav class="nav" aria-label="Main navigation">
         <div class="nav-heading">Workspace</div>
         <button class="active" data-page="dashboard"><span class="icon">▦</span> Dashboard</button>
@@ -52,13 +53,14 @@
         <button data-page="transfers"><span class="icon">⇄</span> Stock transfers</button>
         <button data-page="returns"><span class="icon">↶</span> Returns</button>
         <button data-page="inventory"><span class="icon">▥</span> Inventory <span id="stock-badge" class="nav-badge" hidden></span></button>
+        <div class="nav-heading">Purchasing &amp; insights</div>
         <button data-page="reports"><span class="icon">▤</span> Sales reports</button>
         <button data-page="orders"><span class="icon">▧</span> Purchase orders</button>
         <button data-page="suppliers"><span class="icon">♧</span> Suppliers</button>
         <div class="nav-heading">Resources</div>
         <button data-page="guide"><span class="icon">ⓘ</span> Project guide</button>
       </nav>
-      <div class="side-note">ShopLite<br>Store management</div>
+      <div class="side-note"><span class="side-note-mark" aria-hidden="true">S</span><span>ShopLite<br><small>Store management</small></span></div>
     </aside>
     <main class="main">
       <header class="topbar">
@@ -68,7 +70,7 @@
       <div class="content">
         <div id="notice" class="notice hidden"></div>
         <section class="page active" id="page-dashboard">
-          <div class="page-head"><div><h1>Branch dashboard</h1><div class="sub">Review the selected branch’s sales, products and stock.</div></div><div class="toolbar"><button class="button" data-go="pos">New sale</button><button class="button secondary" data-refresh>↻ Refresh</button></div></div>
+          <div class="page-head"><div><div class="page-kicker">Workspace</div><h1>Branch dashboard</h1><div class="sub">Review the selected branch’s sales, products and stock.</div></div><div class="toolbar"><button class="button" data-go="pos">New sale</button><button class="button secondary" data-refresh>↻ Refresh</button></div></div>
           <div class="grid stats">
             <article class="card"><div class="stat-label">Sales today</div><div class="stat-value" id="sales-count">—</div><div class="stat-foot">Completed transactions</div></article>
             <article class="card"><div class="stat-label">Revenue today</div><div class="stat-value" id="revenue">—</div><div class="stat-foot">Before returns</div></article>
@@ -331,6 +333,7 @@
   <script src="/checkout-ux.js"></script>
   <script src="/operations.js"></script>
   <script src="/interface.js"></script>
+  <script src="/workspace-layout.js"></script>
   <script>
     const base='/api/v1';let products=[];let basket=[];let activePage='dashboard';let currentShop='';
     const money=value=>`JOD ${Number(value||0).toFixed(2)}`;
