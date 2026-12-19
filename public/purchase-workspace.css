@@ -1,0 +1,17 @@
+.purchase-dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 28px); overflow: auto; }
+.purchase-entry { display: grid; gap: 9px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.purchase-entry:last-child { border-bottom: 0; }
+.purchase-entry-head, .purchase-summary, .purchase-line-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.purchase-entry .toolbar, .purchase-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.purchase-line { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; }
+.purchase-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.purchase-fields .field { min-width: 0; }
+.purchase-meta { color: var(--muted); font-size: 13px; }
+.purchase-history { display: grid; gap: 8px; }
+.purchase-history details { border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+.purchase-history summary { cursor: pointer; }
+.purchase-link { width: 100%; min-width: 0; }
+.purchase-dialog h3 { margin: 4px 0; font-size: 16px; }
+.purchase-dialog .stack { gap: 13px; }
+.purchase-dialog .field { min-width: 0; }
+@media(max-width: 420px) { .purchase-fields { grid-template-columns: 1fr; } }

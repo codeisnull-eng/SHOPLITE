@@ -23,7 +23,7 @@ export async function getDashboard(req, res) {
     ]),
     Product.countDocuments({ isActive: true }),
     StockBalance.find({ shop: shop._id }).populate({ path: 'product', match: { isActive: true } }).sort({ quantity: 1 }).limit(100),
-    PurchaseOrder.countDocuments({ shop: shop._id, status: { $in: ['draft', 'ordered'] } }),
+    PurchaseOrder.countDocuments({ shop: shop._id, status: { $in: ['draft', 'ordered', 'partially_received'] } }),
     Return.aggregate([
       { $match: { createdAt: { $gte: start, $lt: end }, shop: shop._id } },
       { $group: { _id: null, count: { $sum: 1 }, refunds: { $sum: '$totalRefund' } } }

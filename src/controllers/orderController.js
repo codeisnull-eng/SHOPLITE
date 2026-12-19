@@ -3,6 +3,7 @@ import PurchaseOrder from '../models/PurchaseOrder.js';
 import Supplier from '../models/Supplier.js';
 import StockBalance from '../models/StockBalance.js';
 import ApiError from '../utils/ApiError.js';
+import { planOrderReceipt, remainingQuantity } from '../utils/orderReceipt.js';
 import { applyStockMovement, resolveShop, withTransaction } from '../services/stockService.js';
 
 export async function listOrders(req, res) {
@@ -23,11 +24,13 @@ export async function orderSuggestions(req, res) {
   const balances = await StockBalance.find({ shop: shop._id }).lean();
   const incoming = await PurchaseOrder.aggregate([
     { $match: { shop: shop._id, $or: [
-      { status: 'ordered' },
+      { status: { $in: ['ordered', 'partially_received'] } },
       { status: 'draft', $or: [{ expiresAt: { $gt: new Date() } }, { expiresAt: null }] }
     ] } },
     { $unwind: '$items' },
-    { $group: { _id: '$items.product', quantity: { $sum: '$items.quantity' } } }
+    { $group: { _id: '$items.product', quantity: { $sum: { $max: [0, { $subtract: [
+      '$items.quantity', { $add: [{ $ifNull: ['$items.receivedQuantity', 0] }, { $ifNull: ['$items.damagedQuantity', 0] }, { $ifNull: ['$items.shortQuantity', 0] }] }
+    ] }] } } } }
   ]);
   const stockMap = new Map(balances.map(b => [String(b.product), b.quantity]));
   const incomingMap = new Map(incoming.map(i => [String(i._id), i.quantity]));
@@ -89,8 +92,22 @@ export async function updateOrderStatus(req, res) {
   }
   if (order.status !== 'draft') throw new ApiError(409, 'Only draft orders can be marked ordered or cancelled.');
   order.status = status;
-  if (status === 'ordered') order.expiresAt = null;
+  if (status === 'ordered') {
+    order.expiresAt = null;
+    order.confirmedAt = new Date();
+    order.confirmationNote = String(req.body.confirmationNote || '').trim().slice(0, 500);
+  }
   await order.save();
+  res.json({ success: true, data: order });
+}
+
+export async function getOrder(req, res) {
+  const order = await PurchaseOrder.findById(req.params.id);
+  if (!order) throw new ApiError(404, 'Purchase order not found.');
+  if (order.status === 'draft' && order.expiresAt && order.expiresAt <= new Date()) {
+    order.status = 'expired';
+    await order.save();
+  }
   res.json({ success: true, data: order });
 }
 
@@ -98,22 +115,33 @@ export async function receiveOrder(req, res) {
   const order = await withTransaction(async (session) => {
     const current = await PurchaseOrder.findById(req.params.id).session(session);
     if (!current) throw new ApiError(404, 'Purchase order not found.');
-    if (current.status !== 'ordered') throw new ApiError(409, 'Only ordered purchase orders can be received.');
-    const shop = current.shop ? await resolveShop(String(current.shop), session) : await resolveShop(req.body.shopId, session);
-    for (const line of current.items) {
-      const product = await Product.findById(line.product).session(session);
-      if (!product) throw new ApiError(409, `Cannot receive missing product ${line.name}.`);
-      await applyStockMovement({
-        shop, product, type: 'delivery', delta: line.quantity,
-        reason: `Received ${current.orderNumber}`, referenceType: 'purchaseOrder', referenceId: current._id, session
-      });
-      if (line.unitCost > 0) {
-        product.cost = line.unitCost;
-        await product.save({ session });
-      }
+    if (!['ordered', 'partially_received'].includes(current.status)) {
+      throw new ApiError(409, 'Only confirmed orders with outstanding items can be received.');
     }
-    current.status = 'received';
-    current.receivedAt = new Date();
+    const shop = current.shop ? await resolveShop(String(current.shop), session) : await resolveShop(req.body.shopId, session);
+    const plan = planOrderReceipt(current, req.body || {});
+    const receiptLines = [];
+    for (const entry of plan) {
+      const { line, received, damaged, short, reason } = entry;
+      if (received > 0) {
+        const product = await Product.findById(line.product).session(session);
+        if (!product) throw new ApiError(409, 'Cannot receive missing product ' + line.name + '.');
+        await applyStockMovement({
+          shop, product, type: 'delivery', delta: received,
+          reason: 'Received ' + current.orderNumber, referenceType: 'purchaseOrder', referenceId: current._id, session
+        });
+        if (line.unitCost > 0) { product.cost = line.unitCost; await product.save({ session }); }
+      }
+      line.receivedQuantity = Number(line.receivedQuantity || 0) + received;
+      line.damagedQuantity = Number(line.damagedQuantity || 0) + damaged;
+      line.shortQuantity = Number(line.shortQuantity || 0) + short;
+      receiptLines.push({ product: line.product, name: line.name, received, damaged, short, reason });
+    }
+    const now = new Date();
+    current.receipts.push({ receivedAt: now, note: String(req.body?.note || '').trim().slice(0, 500), lines: receiptLines });
+    const complete = current.items.every(line => remainingQuantity(line) === 0);
+    current.status = complete ? 'received' : 'partially_received';
+    if (complete) current.receivedAt = now;
     await current.save({ session });
     return current;
   });
