@@ -1,5 +1,9 @@
 (() => {
   const ar = {
+    'View basket':'عرض السلة','Add to basket':'إضافة للسلة','Product photo':'صورة المنتج',
+    'Automatic':'تلقائي','Photo credits':'مصادر الصور','Search products':'البحث عن المنتجات',
+    'Product categories':'فئات المنتجات','Added to basket':'تمت الإضافة للسلة',
+
     'All categories':'كل الفئات','Edit product':'تعديل المنتج','Product updated':'تم تحديث المنتج',
     'Stock reconciliation':'مطابقة المخزون','Compare current balances with recorded stock movements for this branch.':'قارن الأرصدة الحالية بحركات المخزون المسجلة لهذا الفرع.',
     'Check balances':'فحص الأرصدة','Checking balances…':'جارٍ فحص الأرصدة…','Differences found':'توجد فروقات',

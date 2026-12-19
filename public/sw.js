@@ -1,8 +1,9 @@
-const CACHE = 'shoplite-shell-v3';
+const CACHE = 'shoplite-shell-v4';
 const ASSETS = [
   '/offline.html', '/catalog.css', '/product-art.svg', '/experience.css', '/appearance.css', '/appearance.js', '/mobile.css', '/pwa.js',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png'
+  '/icons/apple-touch-icon.png', '/photos/milk.jpg', '/photos/coffee.jpg',
+  '/photos/bread.jpg', '/photos/juice.jpg', '/photos/rice.jpg', '/photos/apples.jpg'
 ];
 
 self.addEventListener('install', event => {

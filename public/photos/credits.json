@@ -1,0 +1,50 @@
+{
+  "milk": {
+    "title": "Milk 2.jpg",
+    "author": "Daria-Yakovleva",
+    "source": "https://commons.wikimedia.org/wiki/File:Milk_2.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  },
+  "coffee": {
+    "title": "CoffeeBeansWhiteBackground.jpg",
+    "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+    "source": "https://commons.wikimedia.org/wiki/File:CoffeeBeansWhiteBackground.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  },
+  "bread": {
+    "title": "Loaf Of Bread.jpg",
+    "author": "congerdesign",
+    "source": "https://commons.wikimedia.org/wiki/File:Loaf_Of_Bread.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  },
+  "juice": {
+    "title": "Orangejuice.jpg",
+    "author": "rawpixel.com",
+    "source": "https://commons.wikimedia.org/wiki/File:Orangejuice.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  },
+  "rice": {
+    "title": "Rice In A Bowl.jpg",
+    "author": "safaritravelplus",
+    "source": "https://commons.wikimedia.org/wiki/File:Rice_In_A_Bowl.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  },
+  "apples": {
+    "title": "Apples fruit.jpg",
+    "author": "safaritravelplus",
+    "source": "https://commons.wikimedia.org/wiki/File:Apples_fruit.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and center cropped"
+  }
+}

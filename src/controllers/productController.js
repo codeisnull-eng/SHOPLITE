@@ -39,7 +39,7 @@ export async function getProduct(req, res) {
 }
 
 export async function createProduct(req, res) {
-  const { name, sku, barcode, category, price, taxRate = 0, cost = 0, stock = 0, reorderLevel = 5, shopId } = req.body;
+  const { name, sku, barcode, category, imageKey, price, taxRate = 0, cost = 0, stock = 0, reorderLevel = 5, shopId } = req.body;
   if (!name?.trim() || !sku?.trim() || price === undefined) throw new ApiError(400, 'Name, SKU, and price are required.');
   const amounts = [price, taxRate, cost, stock, reorderLevel].map(Number);
   if (amounts.some((value) => !Number.isFinite(value) || value < 0) || !Number.isInteger(amounts[3])) {
@@ -49,7 +49,7 @@ export async function createProduct(req, res) {
   const product = await withTransaction(async (session) => {
     const shop = await resolveShop(shopId, session);
     const [created] = await Product.create([{
-      name, sku, barcode: barcode?.trim() || undefined, category, price: amounts[0], taxRate: amounts[1], cost: amounts[2],
+      name, sku, barcode: barcode?.trim() || undefined, category, imageKey, price: amounts[0], taxRate: amounts[1], cost: amounts[2],
       stock: 0, reorderLevel: amounts[4]
     }], { session });
     if (amounts[3] > 0) {
@@ -64,7 +64,7 @@ export async function createProduct(req, res) {
 
 export async function updateProduct(req, res) {
   if (Object.hasOwn(req.body, 'stock')) throw new ApiError(400, 'Stock cannot be edited here. Use POST /stocks/adjustments with a reason.');
-  const allowed = ['name', 'sku', 'barcode', 'category', 'price', 'taxRate', 'cost', 'reorderLevel'];
+  const allowed = ['name', 'sku', 'barcode', 'category', 'imageKey', 'price', 'taxRate', 'cost', 'reorderLevel'];
   const changes = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
   if (!Object.keys(changes).length) throw new ApiError(400, 'Provide at least one editable product field.');
   for (const key of ['price', 'taxRate', 'cost', 'reorderLevel']) {

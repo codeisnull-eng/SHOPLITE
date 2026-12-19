@@ -71,8 +71,8 @@
         </section>
         <section class="page" id="page-products">
           <div class="page-head"><div><h1>Products</h1><div class="sub">Manage names, prices, barcodes, and reorder levels.</div></div></div>
-          <article class="card stack"><div class="toolbar"><input class="input search" id="product-search" placeholder="Search name, SKU, barcode…"><button class="button secondary" data-refresh>↻ Refresh</button></div>
-            <div class="product-actions"><button class="button" id="open-product">＋ Add product</button><button class="button secondary" id="demo-products">Add sample products</button></div>
+          <article class="card stack"><div class="toolbar"><input class="input search" type="search" id="product-search" aria-label="Search products" placeholder="Search name, SKU, barcode…"><button class="button secondary" data-refresh>↻ Refresh</button></div>
+            <div class="product-actions"><button class="button" id="open-product">＋ Add product</button><button class="button secondary" data-go="pos">View basket <span id="catalog-basket-count">0</span></button><button class="button secondary" id="demo-products">Add sample products</button></div>
             <div class="sub">Add a name, price and quantity. Product codes are generated automatically.</div>
             <dialog id="product-dialog" class="product-dialog">
               <form id="product-form" class="stack">
@@ -88,6 +88,7 @@
                   <div class="stack" style="margin-top:12px">
                     <div class="field"><label for="p-barcode">Barcode (optional)</label><input class="input" id="p-barcode" placeholder="Scan or type barcode"></div><div class="field"><label for="p-sku">SKU (optional)</label><input class="input" id="p-sku" placeholder="Generated automatically"></div>
                     <div class="field"><label for="p-category">Category</label><input class="input" id="p-category" placeholder="General"></div>
+                    <div class="field"><label for="p-image">Product photo</label><select class="input" id="p-image"><option value="">Automatic</option><option value="milk">Milk 1 L</option><option value="coffee">Coffee 250 g</option><option value="bread">Bread loaf</option><option value="juice">Orange juice 1 L</option><option value="rice">Rice 1 kg</option><option value="apples">Apples 1 kg</option></select></div>
                     <div class="field"><label for="p-cost">Cost</label><input class="input" id="p-cost" type="number" min="0" step="0.01" value="0"></div>
                   </div>
                 </details>
@@ -96,7 +97,9 @@
               </form>
             </dialog>
             <div class="catalog-filters"><div class="field"><label for="category-filter">Category</label><select id="category-filter" class="input"><option value="">All categories</option></select></div><span id="catalog-count" class="muted-text"></span></div>
+            <div id="category-chips" class="category-chips" aria-label="Product categories"></div>
             <div id="product-cards" class="catalog-grid"></div>
+            <a class="photo-credit-link" href="/photos/credits.html" target="_blank" rel="noopener">Photo credits</a>
           </article>
         </section>
         <section class="page" id="page-pos">
@@ -214,6 +217,19 @@
     async function refresh(){try{document.querySelector('#api-status').textContent='Connected';document.querySelector('#notice').classList.add('hidden');await loadProducts();if(activePage==='dashboard')await loadDashboard();if(activePage==='products')renderProducts();if(activePage==='inventory'){await loadInventory();await loadMovements()}if(activePage==='pos')await loadSalesHistory();if(activePage==='branches')renderBranches();if(activePage==='orders')await loadOrders();if(activePage==='returns')await loadReturns()}catch(e){document.querySelector('#api-status').textContent='API unavailable';showNotice(`${e.message}. Check the API and database connection.`,true)}}
     async function loadProducts(){const result=await api('/products');products=result.data||[];const options=products.map(p=>`<option value="${esc(p._id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');for(const id of ['pos-product','adj-product','o-product'])document.querySelector(`#${id}`).innerHTML=options||'<option value="">No products yet</option>';filterPosProducts();if(activePage==='products')renderProducts()}
     async function loadDashboard(){const {data}=await api('/dashboard');document.querySelector('#sales-count').textContent=data.today.salesCount;document.querySelector('#revenue').textContent=money(data.today.revenue);document.querySelector('#product-count').textContent=data.productCount;document.querySelector('#pending-orders').textContent=data.pendingOrders;renderAnalytics(data.analytics);const sales=data.recentSales||[];document.querySelector('#recent-sales').innerHTML=sales.length?sales.map(s=>`<div class="list-item"><div><strong>${esc(s.receiptNumber)}</strong><div class="muted-text">${new Date(s.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${esc(s.paymentMethod)}</div></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded today.</div>';const lows=data.lowStock||[];document.querySelector('#low-stock').innerHTML=lows.length?lows.map(p=>`<div class="list-item"><div><strong>${esc(p.name)}</strong><div class="muted-text">${esc(p.sku)}</div></div><span class="pill warn">${p.stock} left</span></div>`).join(''):'<div class="empty">Stock levels look good.</div>'}
+    const photoKeys=['milk','coffee','bread','juice','rice','apples'];
+    function productPhoto(p){
+      if(photoKeys.includes(p.imageKey))return p.imageKey;
+      const sku=String(p.sku||'').toUpperCase();
+      const known={'DEMO-MILK-1L':'milk','DEMO-COFFEE-250':'coffee','COF-250':'coffee','DEMO-BREAD':'bread','DEMO-JUICE-1L':'juice','DEMO-RICE-1KG':'rice','DEMO-APPLE-1KG':'apples'};
+      return known[sku]||null;
+    }
+    function productVisual(p,cssClass){
+      const photo=productPhoto(p);
+      return photo
+        ? '<img class="'+cssClass+' product-photo" src="/photos/'+photo+'.jpg" alt="" loading="lazy" decoding="async">'
+        : '<svg class="'+cssClass+' catalog-art" viewBox="0 0 160 110" aria-hidden="true"><use href="/product-art.svg#'+productArt(p.category)+'"></use></svg>';
+    }
     function productArt(category){
       const key=String(category||'').toLowerCase();
       if(/dairy|ألبان|حليب/.test(key))return 'dairy';
@@ -230,15 +246,28 @@
       const categories=[...new Set(products.map(p=>p.category||'General'))].sort();
       filter.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
       filter.value=categories.includes(selected)?selected:'';
+      const chips=document.querySelector('#category-chips');
+      chips.innerHTML=['',...categories].map(c=>'<button type="button" class="category-chip '+(filter.value===c?'active':'')+'" aria-pressed="'+(filter.value===c)+'" data-category="'+esc(c)+'">'+esc(c||'All categories')+'</button>').join('');
+      chips.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{filter.value=b.dataset.category;renderProducts()});
       const list=products.filter(p=>(!filter.value||(p.category||'General')===filter.value)&&[p.name,p.sku,p.barcode,p.category].some(v=>String(v||'').toLowerCase().includes(q)));
       document.querySelector('#catalog-count').textContent=list.length+' / '+products.length;
       const grid=document.querySelector('#product-cards');
       grid.innerHTML=list.map(p=>
-        '<article class="catalog-card"><svg class="catalog-art" viewBox="0 0 160 110" aria-hidden="true"><use href="/product-art.svg#'+productArt(p.category)+'"></use></svg>'+
+        '<article class="catalog-card">'+productVisual(p,'catalog-visual')+
         '<div class="catalog-info"><span class="catalog-category">'+esc(p.category||'General')+'</span><strong>'+esc(p.name)+'</strong>'+
         '<div class="catalog-price"><b>'+esc(money(p.price))+'</b><span class="pill '+(p.stock<=p.reorderLevel?'warn':'')+'">'+p.stock+' <span>in stock</span></span></div>'+
+        '<div class="catalog-quantity"><div class="quantity-stepper"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><span class="qty-value">1</span><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>'+
+        '<button class="button small" data-cart="'+esc(p._id)+'" '+(p.stock<1?'disabled':'')+'>Add to basket</button></div>'+
         '<div class="catalog-actions"><button class="button secondary small" data-edit-product="'+esc(p._id)+'">Edit</button><button class="button secondary small" data-adjust="'+esc(p._id)+'">View stock</button></div></div></article>'
       ).join('')||'<div class="empty">No products match.</div>';
+      grid.querySelectorAll('.catalog-card').forEach(card=>{
+        const add=card.querySelector('[data-cart]'), value=card.querySelector('.qty-value');
+        const product=list.find(p=>p._id===add.dataset.cart);
+        card.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{
+          value.textContent=Math.max(1,Math.min(product.stock||1,Number(value.textContent)+Number(b.dataset.qty)));
+        });
+        add.onclick=()=>{if(addBasketProduct(product._id,Number(value.textContent))){toast('Added to basket');value.textContent=1}};
+      });
       grid.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=async()=>{await gotoPage('inventory');document.querySelector('#adj-product').value=b.dataset.adjust;document.querySelector('#adj-qty').focus()});
       grid.querySelectorAll('[data-edit-product]').forEach(b=>b.onclick=()=>openProductEditor(b.dataset.editProduct));
     }
@@ -254,7 +283,7 @@
       document.querySelector('#starting-stock-field').classList.toggle('hidden',!!p);
       document.querySelector('#p-stock').required=!p;
       if(p){
-        for(const [field,value] of Object.entries({'p-name':p.name,'p-price':p.price,'p-stock':0,'p-barcode':p.barcode||'','p-sku':p.sku,'p-category':p.category,'p-cost':p.cost||0}))
+        for(const [field,value] of Object.entries({'p-name':p.name,'p-price':p.price,'p-stock':0,'p-barcode':p.barcode||'','p-sku':p.sku,'p-category':p.category,'p-cost':p.cost||0,'p-image':p.imageKey||''}))
           document.getElementById(field).value=value;
       }
       document.querySelector('#product-error').classList.add('hidden');
@@ -267,7 +296,7 @@
       const error=document.querySelector('#product-error');error.classList.add('hidden');
       const button=e.target.querySelector('[type=submit]');button.disabled=true;
       try{
-        const payload={name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost'))};
+        const payload={name:val('#p-name'),sku:val('#p-sku')||val('#p-barcode')||('SL-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)).toUpperCase(),barcode:val('#p-barcode')||undefined,category:val('#p-category')||'General',price:Number(val('#p-price')),cost:Number(val('#p-cost')),imageKey:val('#p-image')||null};
         if(!editingProduct)payload.stock=Number(val('#p-stock'));
         await api(editingProduct?'/products/'+editingProduct:'/products',{method:editingProduct?'PATCH':'POST',body:JSON.stringify(payload)});
         const wasEditing=!!editingProduct;
@@ -333,7 +362,7 @@
       const query=document.querySelector('#pos-search').value.trim().toLowerCase();
       const matches=products.filter(p=>[p.name,p.sku,p.barcode].some(v=>String(v||'').toLowerCase().includes(query))).slice(0,8);
       container.innerHTML=matches.map(p=>
-        '<button type="button" class="pick-card" data-pick="'+esc(p._id)+'" '+(p.stock<1?'disabled':'')+'><strong>'+esc(p.name)+'</strong><span>'+esc(money(p.price))+'</span><small>'+p.stock+' <span>in stock</span></small></button>'
+        '<button type="button" class="pick-card" data-pick="'+esc(p._id)+'" '+(p.stock<1?'disabled':'')+'>'+productVisual(p,'pick-visual')+'<strong>'+esc(p.name)+'</strong><span>'+esc(money(p.price))+'</span><small>'+p.stock+' <span>in stock</span></small></button>'
       ).join('')||'<div class="empty">No matching products</div>';
       container.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>addBasketProduct(b.dataset.pick,1));
     }
@@ -342,7 +371,9 @@
         '<div class="basket-line"><div><strong>'+esc(line.name)+'</strong><div class="muted-text">'+esc(money(line.unitPrice))+'</div></div><div class="quantity-stepper"><button data-step="-1" data-index="'+i+'" aria-label="Decrease quantity">−</button><span>'+line.quantity+'</span><button data-step="1" data-index="'+i+'" aria-label="Increase quantity">+</button></div><strong>'+esc(money(line.quantity*line.unitPrice))+'</strong><button class="remove" data-remove="'+i+'" aria-label="Remove">×</button></div>'
       ).join(''):'<div class="empty">Your basket is empty.</div>';
       document.querySelector('#basket-total').textContent=money(basket.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0));
-      document.querySelector('#basket-count').textContent=basket.reduce((sum,line)=>sum+line.quantity,0);
+      const count=basket.reduce((sum,line)=>sum+line.quantity,0);
+      document.querySelector('#basket-count').textContent=count;
+      document.querySelector('#catalog-basket-count').textContent=count;
       document.querySelector('#checkout').disabled=!basket.length;
       document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{basket.splice(Number(b.dataset.remove),1);renderBasket()});
       document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
@@ -360,6 +391,7 @@
       if(line)line.quantity+=quantity;
       else basket.push({productId:product._id,name:product.name,unitPrice:product.price,quantity});
       renderBasket();
+      return true;
     }
     document.querySelector('#add-to-basket').onclick=()=>addBasketProduct(document.querySelector('#pos-product').value,Number(document.querySelector('#pos-qty').value));
     function showReceipt(sale){
