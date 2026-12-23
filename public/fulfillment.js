@@ -86,9 +86,7 @@
   });
 
   function refund(line, qty) {
-    const gross = Number(line.unitPrice) * qty;
-    const share = selectedSale.subtotal > 0 ? Number(selectedSale.discount || 0) * gross / selectedSale.subtotal : 0;
-    return Number((gross - share).toFixed(2));
+    return window.ShopLiteSaleMath.refundForQuantity(selectedSale,line,qty);
   }
   function returnTotal() {
     let total = 0, valid = true, count = 0;

@@ -3,7 +3,7 @@
   const tr=(en,ar)=>document.documentElement.lang==='ar'?ar:en;
   let manual=false;
   const method=()=>$('[name="payment-choice"]:checked').value;
-  const total=()=>Math.round(basket.reduce((sum,l)=>sum+l.unitPrice*l.quantity,0)*100)/100;
+  const total=()=>basketAmounts().total;
   window.updateCashSummary=()=>{
     const cash=method()==='cash', amount=total(), input=$('#cash-received');
     $('#cash-panel').hidden=!cash;

@@ -202,3 +202,14 @@ recorded sales can be added to the purchase-order draft workspace for review.
 No orders are submitted automatically. Recommendations are withheld when
 recorded history is too short. Accuracy depends on the quality and amount of
 recorded sales; simulated results are for demonstration only.
+
+## Sale tax calculation
+
+Product selling prices are treated as **before tax**. The optional product tax
+rate defaults to 0%. At checkout, discounts are allocated across line items
+before tax is calculated and rounded to cents. Receipts show the tax total.
+Returns use the amounts saved on the original sale and cumulative rounding
+for partial returns. Older receipts retain their original amounts.
+
+This is the demonstration's chosen calculation convention. Confirm the
+required pricing and tax rules before using it for real transactions.

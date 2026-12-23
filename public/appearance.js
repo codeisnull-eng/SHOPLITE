@@ -62,6 +62,7 @@
     'Demand forecasting':'توقع الطلب','Forecast the next seven days across branches and review suggested purchases.':'توقع الطلب للأيام السبعة القادمة في الفروع وراجع اقتراحات الشراء.',
     'Data source':'مصدر البيانات','Simulated sales':'مبيعات تجريبية','Recorded sales':'مبيعات مسجلة',
     'Generate forecast':'إنشاء توقع','Daily demand forecast':'توقع الطلب اليومي','Purchase suggestions':'اقتراحات الشراء',
+    'Tax rate (%)':'نسبة الضريبة (%)','Selling price excludes tax.':'سعر البيع قبل الضريبة.','Selling price (before tax)':'سعر البيع قبل الضريبة','Tax':'الضريبة',
     'Product':'المنتج','Purchasing & insights':'المشتريات والتقارير','Workspace':'مساحة العمل','Store operations':'عمليات المتجر','Resources':'الموارد',
     'Add branch':'إضافة فرع','Edit branch':'تعديل الفرع','Branch saved':'تم حفظ الفرع',
     'No sales recorded yet.':'لا توجد مبيعات بعد.','No stock movements yet.':'لا توجد حركات مخزون بعد.',

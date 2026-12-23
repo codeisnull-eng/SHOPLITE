@@ -46,7 +46,7 @@ function fixture(t) {
   t.mock.method(Return,'create',async rows=>{returns.push(rows[0]);return rows;});
   t.mock.method(StockTransfer,'create',async rows=>{transfers.push(rows[0]);return rows;});
   t.mock.method(PurchaseOrder,'findById',()=>query(order));
-  return {balances,movements,sales,returns,transfers,order};
+  return {balances,movements,sales,returns,transfers,order,product};
 }
 test('cash sale, partial return and write-off update the stock ledger',async t=>{
   const f=fixture(t), saleRes=response();
@@ -84,4 +84,13 @@ test('cash close uses the Amman business day',async t=>{
   assert.equal(match.createdAt.$lt.toISOString(),'2026-12-19T21:00:00.000Z');
   assert.equal(res.body.data.variance,0);
   await assert.rejects(()=>closeCashUp({body:{businessDate:'2026-02-31',countedCash:0}},response()));
+});
+
+test('taxed cash sale and partial refund use the saved line tax',async t=>{
+  const f=fixture(t);f.product.taxRate=10;
+  await createSale({body:{shopId:'a',items:[{productId:'p',quantity:3}],paymentMethod:'cash',cashReceived:10}},response());
+  assert.equal(f.sales[0].taxTotal,0.6);assert.equal(f.sales[0].total,6.6);
+  assert.equal(f.sales[0].changeDue,3.4);
+  await createReturn({body:{shopId:'a',saleId:'sale-0',items:[{productId:'p',quantity:1,disposition:'restock'}]}},response());
+  assert.equal(f.returns[0].totalRefund,2.2);
 });

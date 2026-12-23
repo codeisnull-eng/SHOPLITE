@@ -5,7 +5,9 @@ export function invoiceDifferences(sale) {
   const subtotal = cents(sale.subtotal), total = cents(sale.total), discount = cents(sale.discount);
   const cashMismatch = sale.paymentMethod === 'cash' && sale.cashReceived != null &&
     (cents(sale.cashReceived) < total || cents(sale.cashReceived) - total !== cents(sale.changeDue));
-  return badLine || lines !== subtotal || subtotal - discount !== total || cashMismatch;
+  const taxMismatch = (sale.items || []).every(line => line.taxAmount != null) &&
+    (sale.items || []).reduce((sum,line) => sum + cents(line.taxAmount),0) !== cents(sale.taxTotal);
+  return badLine || taxMismatch || lines !== subtotal || subtotal - discount + cents(sale.taxTotal) !== total || cashMismatch;
 }
 
 export function saleMovementDifferences(sale, movements) {

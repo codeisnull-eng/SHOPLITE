@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import Product from '../models/Product.js';
 import Sale from '../models/Sale.js';
 import ApiError from '../utils/ApiError.js';
+import { calculateSaleAmounts } from '../utils/saleAmounts.js';
 import { dayStart, shiftDate } from '../utils/businessDates.js';
 import { applyStockMovement, getStockQuantity, resolveShop, withTransaction } from '../services/stockService.js';
 
@@ -60,14 +61,15 @@ export async function createSale(req, res) {
       const quantity = quantities.get(String(product._id));
       return {
         product: product._id, name: product.name, sku: product.sku, quantity,
-        unitPrice: product.price, lineTotal: Number((product.price * quantity).toFixed(2))
+        unitPrice: product.price, taxRate: product.taxRate || 0, lineTotal: Math.round((product.price * quantity + Number.EPSILON) * 100) / 100
       };
     });
     const subtotal = Number(saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2));
     const normalizedDiscount = Number(discountValue.toFixed(2));
     if (normalizedDiscount > subtotal) throw new ApiError(400, 'Discount cannot exceed the sale subtotal.');
 
-    const total = Number((subtotal - normalizedDiscount).toFixed(2));
+    const amounts = calculateSaleAmounts(saleItems, normalizedDiscount);
+    const { total } = amounts;
     let received = null, changeDue = null;
     if (paymentMethod === 'cash') {
       received = cashReceived == null ? total : Number(cashReceived);
@@ -79,7 +81,7 @@ export async function createSale(req, res) {
     const [created] = await Sale.create([{
       shop: shop._id, branchName: shop.name,
       receiptNumber: `SL-${Date.now()}-${randomUUID().slice(0, 6)}`,
-      items: saleItems, subtotal, discount: normalizedDiscount,
+      items: amounts.items, subtotal, discount: normalizedDiscount, taxTotal: amounts.taxTotal,
       total, cashReceived: received, changeDue, paymentMethod, paymentReference: paymentMethod === 'card' ? reference : ''
     }], { session });
     for (const product of products) {

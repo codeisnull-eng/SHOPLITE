@@ -7,7 +7,10 @@ const saleItemSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, min: 1 },
   returnedQuantity: { type: Number, default: 0, min: 0 },
   unitPrice: { type: Number, required: true, min: 0 },
-  lineTotal: { type: Number, required: true, min: 0 }
+  lineTotal: { type: Number, required: true, min: 0 },
+  taxRate: { type: Number, min: 0, max: 100 },
+  taxAmount: { type: Number, min: 0 },
+  discountAmount: { type: Number, min: 0 }
 }, { _id: false });
 
 const saleSchema = new mongoose.Schema({

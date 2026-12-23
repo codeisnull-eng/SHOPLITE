@@ -15,3 +15,5 @@
 .purchase-dialog .stack { gap: 13px; }
 .purchase-dialog .field { min-width: 0; }
 @media(max-width: 420px) { .purchase-fields { grid-template-columns: 1fr; } }
+
+#basket-tax-row[hidden] { display:none!important; }
