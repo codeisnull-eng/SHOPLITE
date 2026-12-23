@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import forecastRoutes from './routes/forecastRoutes.js';
 import cashUpRoutes from './routes/cashUpRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
@@ -22,6 +23,7 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:3000').sp
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
 app.get('/api/v1/health', (req, res) => res.json({ success: true, message: 'ShopLite API is running.' }));
+app.use('/api/v1/forecasts', forecastRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/sales', saleRoutes);

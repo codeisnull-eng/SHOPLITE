@@ -1,0 +1,18 @@
+#forecast-results[hidden] { display:none!important; }
+.forecast-controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
+.forecast-controls .field { min-width:min(180px,100%); }
+.forecast-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.forecast-metric { display:grid; gap:6px; padding:13px; background:var(--soft); border-radius:11px; }
+.forecast-metric span,.forecast-day span { font-size:12px; color:var(--muted); }
+.forecast-metric strong { font-size:22px; }
+.forecast-chart { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.forecast-day { display:grid; grid-template-rows:22px 110px auto; gap:5px; text-align:center; min-width:0; font-size:13px; }
+.forecast-track { display:flex; align-items:end; justify-content:center; border-bottom:1px solid var(--line); }
+.forecast-track i { width:65%; max-width:40px; background:var(--accent); border-radius:6px 6px 0 0; }
+#forecast-explanation { margin:0; }
+@media(max-width:640px) {
+  .forecast-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .forecast-chart { gap:4px; }
+  .forecast-day { grid-template-rows:20px 85px auto; }
+  .forecast-day span,.forecast-day strong { font-size:10px; }
+}

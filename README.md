@@ -180,3 +180,25 @@ The React app should call the API from its components or API client module. For 
 This backend version covers catalog, POS, returns, purchase orders, per-shop inventory, cash-up, and dashboard workflows. User accounts and role permissions, standalone supplier records, and production deployment hardening are not included yet. Protect the API before exposing it publicly. For older databases, the first time a product balance is needed at the default shop, its legacy `Product.stock` value is imported as an opening movement; back up data before adopting the new schema.
 
 If the database already ran the older single-shop version, remove its old unique index on `businessDate` in the `cashups` collection (`db.cashups.dropIndex("businessDate_1")`) so the new per-shop unique index can allow the same date at different shops.
+
+## Demand forecasting
+
+Open **Demand forecasting** in the navigation. Choose simulated sales for the
+presentation or recorded sales for a forecast based on the store's history,
+then select **Generate forecast**. Runs are saved in MongoDB. Simulated sales
+are generated separately and do not modify sales, stock or purchase orders.
+
+The model is ridge regression trained per branch and product using daily net
+units, the previous day, the same weekday last week, a seven-day average and
+weekday features. It uses up to 90 completed days, excluding today. With at
+least 28 days and eight selling days, the last seven days are held out for
+evaluation. If the model's mean absolute error is worse than the seven-day
+average, the average is used for the forecast. Sparse histories also use the
+average. Forecasts start tomorrow and cover seven days.
+
+Suggested quantities include forecast units and the product's reorder level,
+less current stock and outstanding confirmed deliveries. Suggestions for
+recorded sales can be added to the purchase-order draft workspace for review.
+No orders are submitted automatically. Recommendations are withheld when
+recorded history is too short. Accuracy depends on the quality and amount of
+recorded sales; simulated results are for demonstration only.

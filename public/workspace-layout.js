@@ -9,6 +9,7 @@
     transfers: '<path d="M3 8h16l-4-4M19 8l-4 4M21 16H5l4-4M5 16l4 4"/>',
     returns: '<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12"/>',
     inventory: '<path d="M3 8h18v12H3zM5 8l2-5h10l2 5M8 12v4M12 12v4M16 12v4"/>',
+    forecast: '<path d="M3 20h18M4 15l5-5 4 3 7-9M16 4h4v4"/>',
     reports: '<path d="M4 20h16M7 16v-5M12 16V5M17 16V8"/>',
     orders: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/>',
     suppliers: '<path d="M3 7h11v10H3zM14 11h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',

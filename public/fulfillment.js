@@ -61,6 +61,14 @@
     } catch(e) { status.textContent = e.message; }
   }
   $('#use-suggestions').onclick = () => suggest();
+  window.addForecastDraft = (productId, quantity) => {
+    const p = orderProducts.find(item => item._id === productId);
+    if (!p || !Number.isInteger(quantity) || quantity < 1) return false;
+    if (draft().lines.has(productId)) return false;
+    draft().lines.set(productId,{productId,name:p.name,quantity,unitCost:Number(p.cost||0)});
+    renderOrder();
+    return true;
+  };
   window.prepareOrder = async productId => { await gotoPage('orders'); await suggest(productId); $('#o-supplier').focus(); };
   $('#order-form').addEventListener('submit', async e => {
     e.preventDefault();
