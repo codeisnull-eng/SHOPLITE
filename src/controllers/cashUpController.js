@@ -2,15 +2,14 @@ import CashUp from '../models/CashUp.js';
 import Sale from '../models/Sale.js';
 import ApiError from '../utils/ApiError.js';
 import { resolveShop } from '../services/stockService.js';
+import { dayStart, shiftDate } from '../utils/businessDates.js';
 
 function dateRange(day) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00.000Z`))) {
-    throw new ApiError(400, 'businessDate must use YYYY-MM-DD format.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)) ||
+      new Date(day).toISOString().slice(0,10) !== day) {
+    throw new ApiError(400, 'businessDate must use a valid YYYY-MM-DD date.');
   }
-  const start = new Date(`${day}T00:00:00.000Z`);
-  const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + 1);
-  return { start, end };
+  return { start: dayStart(day), end: dayStart(shiftDate(day,1)) };
 }
 
 export async function listCashUps(req, res) {
